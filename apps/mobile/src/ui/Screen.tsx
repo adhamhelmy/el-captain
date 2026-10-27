@@ -50,7 +50,7 @@ const FOOTER_SPACE = 84;
  * Members get the top bar on every page that shows the tab bar. `footer` is a bar pinned above the tab bar
  * (a session's price and Reserve button).
  */
-export function Screen({ children, tabs = true, fade = false, footer }: { children: ReactNode; tabs?: boolean; fade?: boolean; footer?: ReactNode }) {
+export function Screen({ children, tabs = true, fade = false, footer }: Readonly<{ children: ReactNode; tabs?: boolean; fade?: boolean; footer?: ReactNode }>) {
   const { colors } = useTheme();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
