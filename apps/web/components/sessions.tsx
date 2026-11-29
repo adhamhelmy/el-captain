@@ -34,8 +34,8 @@ export function SessionCard({ s, href, badge }: Readonly<{ s: SessionDTO; href: 
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
           <img src={s.coverUrl} alt='' loading='lazy' className='scard-cover' />
         )}
+        <span className='scard-tag'>{badge ?? <TypeTag type={s.type} />}</span>
         <span className='scard-cat'>{l.sport(s.sport)}</span>
-        {badge ?? <TypeTag type={s.type} />}
       </div>
       <div className='scard-body'>
         <div dir='auto' className={styles.cardTitle}>

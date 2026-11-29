@@ -9,3 +9,4 @@
 .place { justify-content: flex-start; align-items: center; gap: 4px; }
 .star { margin-inline-end: 4px; vertical-align: -1px; fill: currentColor; }
 .starEmpty { margin-inline-end: 4px; vertical-align: -1px; }
+@media (max-width: 759px) { .phoneHidden { display: none; } }

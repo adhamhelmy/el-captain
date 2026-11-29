@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { CalendarCheck, CalendarDays, Compass, Dumbbell, House, MapPin, Trophy, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Calendar, CalendarCheck, CalendarDays, Compass, Dumbbell, House, MapPin, Search, Trophy, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { pendingRequestCount, REQUESTS_CHANGED } from '@/lib/client/session-api';
+import { MEMBER_TABS, memberTabFor, type MemberTab } from '@/lib/shared/member-nav';
 import { LocaleToggle } from './LocaleToggle';
-import { ThemeToggle } from './ThemeToggle';
 import { Avatar, initialsOf, Logo } from './ui';
 import styles from './Shell.module.css';
 
@@ -60,6 +60,28 @@ function usePendingRequests(enabled: boolean, path: string) {
   return count;
 }
 
+const TAB_ICON: Record<MemberTab, LucideIcon> = { home: House, explore: Search, sessions: Calendar, profile: UserRound };
+
+/** The member's bottom tab bar on phones: Home, Explore, Sessions, Profile, as icons only (each named for screen readers). */
+function TabBar({ path }: Readonly<{ path: string }>) {
+  const t = useTranslations('nav.tab');
+  const active = memberTabFor(path);
+  return (
+    <nav className='tabbar' aria-label={t('label')}>
+      {MEMBER_TABS.map(({ key, href }) => {
+        const Icon = TAB_ICON[key];
+        return (
+          <Link key={key} href={href} className={active === key ? 'on' : ''} aria-current={active === key ? 'page' : undefined} aria-label={t(key)} title={t(key)}>
+            <span className='tabbar-icon'>
+              <Icon size={22} strokeWidth={1.9} aria-hidden />
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 const ROLE_LABEL: Record<Role, 'coach' | 'admin' | null> = { user: null, coach: 'coach', admin: 'admin' };
 
 /** App chrome for a role area. The footer shows the signed-in account with its role under the name. */
@@ -99,7 +121,7 @@ export function Shell({ role, children }: Readonly<{ role: Role; children: React
   );
 
   return (
-    <div className='shell'>
+    <div className={role === 'user' ? 'shell has-tabbar' : 'shell'}>
       <aside className='sidebar'>
         <Logo />
         {ROLE_LABEL[role] && <div className='side-role'>{t(`role.${ROLE_LABEL[role]}`)}</div>}
@@ -112,11 +134,10 @@ export function Shell({ role, children }: Readonly<{ role: Role; children: React
           ) : (
             <div className={styles.who}>{who}</div>
           )}
-          {/* Admin has no profile page, so its theme and language switches live here. */}
+          {/* Admin has no profile page, so its language switch lives here. */}
           {role === 'admin' && (
             <div className='side-toggles'>
               <LocaleToggle />
-              <ThemeToggle />
             </div>
           )}
           <button type='button' className={`linkbtn ${styles.logout}`} onClick={logout}>
@@ -129,16 +150,22 @@ export function Shell({ role, children }: Readonly<{ role: Role; children: React
         <div className='mobilebar'>
           <div className='mobilebar-top'>
             <Logo />
-            <button type='button' className='menu-btn' onClick={() => setMenu(!menu)}>
-              {menu ? tc('close') : tc('menu')}
-            </button>
+            {/* Members get the tab bar instead of a menu; the avatar opens their profile. */}
+            {role === 'user' ? (
+              <Link href='/user/profile' className={`avatar navy ${styles.topAvatar}`} aria-label={t('profile')}>
+                {initialsOf(name)}
+              </Link>
+            ) : (
+              <button type='button' className='menu-btn' onClick={() => setMenu(!menu)}>
+                {menu ? tc('close') : tc('menu')}
+              </button>
+            )}
           </div>
-          {menu && (
+          {menu && role !== 'user' && (
             <div className='menu'>
               {nav}
               <div className='menu-foot'>
                 {role === 'admin' && <LocaleToggle />}
-                {role === 'admin' && <ThemeToggle />}
                 <button type='button' className='linkbtn' onClick={logout}>
                   {tc('logOut')}
                 </button>
@@ -147,6 +174,7 @@ export function Shell({ role, children }: Readonly<{ role: Role; children: React
           )}
         </div>
         {children}
+        {role === 'user' && <TabBar path={path} />}
       </main>
     </div>
   );

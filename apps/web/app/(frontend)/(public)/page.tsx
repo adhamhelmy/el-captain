@@ -9,9 +9,10 @@ export default function HomePage() {
   const t = useTranslations('home');
   return (
     <>
-      <section className={`site-wrap ${styles.hero}`}>
+      <div className={`site-wrap ${styles.heroWrap}`}>
+      <section className={`hero-panel ${styles.hero}`}>
         <div className='eyebrow'>{t('eyebrow')}</div>
-        <h2 className='display lh-88 hero-title'>{t('heroTitle')}</h2>
+        <h2 className={`display hero-title ${styles.heroTitle}`}>{t('heroTitle')}</h2>
         <p className={`muted ${styles.heroText}`}>{t('heroText')}</p>
         <form action='/explore' className={styles.search}>
           <input name='q' className={`search ${styles.searchInput}`} placeholder={t('searchPlaceholder')} />
@@ -21,6 +22,7 @@ export default function HomePage() {
         </form>
         <HomeSports />
       </section>
+      </div>
 
       <section className={`site-section ${styles.featured}`}>
         <div className={`between ${styles.featuredHead}`}>

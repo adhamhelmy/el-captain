@@ -11,12 +11,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
 import { Empty } from '@/ui/Empty';
-import { Screen } from '@/ui/Screen';
 import { FadeIn, Loading, RowSkeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
 
-/** The web's /user/coaches/me: coaches the member has trained with. */
-export default function MyCoaches() {
+/** Coaches the member has trained with: the Coaches tab of My sessions (the web's /user/coaches/me). */
+export function MyCoachesList() {
   const t = useTranslations('userCoaches');
   const { colors } = useTheme();
   const [list, setList] = useState(() => peek<MemberCoach[]>(PATHS.myCoaches) ?? null);
@@ -34,9 +33,7 @@ export default function MyCoaches() {
   );
 
   return (
-    <Screen>
-      <Text variant="display">{t('mineTitle')}</Text>
-      <Text muted>{t('mineSub')}</Text>
+    <>
       {list === null ? (
         <Loading>
           <RowSkeleton lead="avatar" />
@@ -44,7 +41,7 @@ export default function MyCoaches() {
           <RowSkeleton lead="avatar" />
         </Loading>
       ) : (
-        <FadeIn>
+        <FadeIn style={styles.list}>
           {list.map((c) => (
             <Pressable
               key={c.id}
@@ -62,11 +59,12 @@ export default function MyCoaches() {
           {list.length === 0 && <Empty text={(link) => t.rich('none', { link })} link={() => router.push('/user/explore')} />}
         </FadeIn>
       )}
-    </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: radius.row, padding: 14 },
   photo: { width: 52, height: 52, borderRadius: 26 },
   text: { flex: 1, gap: 2 },

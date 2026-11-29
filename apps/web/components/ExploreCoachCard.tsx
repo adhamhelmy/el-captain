@@ -21,17 +21,21 @@ export function ExploreCoachCard({ c, href, rating }: Readonly<{ c: PublicCoachD
   const place = placeOf(c);
   return (
     <Link href={href} className='scard'>
-      <div className='scard-head'>
+      <div className='scard-head row'>
         <Avatar initials={initialsOf(c.name)} size={64} src={c.photoUrl} accent />
         {rating ? (
-          <span className='tag tag-accent' title={tu('reviews', { count: rating.count })}>
-            <Star size={12} aria-hidden className={styles.star} />
-            {format.number(rating.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({format.number(rating.count)})
+          <span className='scard-tag'>
+            <span className='tag tag-accent' title={tu('reviews', { count: rating.count })}>
+              <Star size={12} aria-hidden className={styles.star} />
+              {format.number(rating.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({format.number(rating.count)})
+            </span>
           </span>
         ) : (
-          <span className='tag tag-past'>
-            <Star size={12} aria-hidden className={styles.starEmpty} />
-            {t('noReviews')}
+          <span className='scard-tag'>
+            <span className='tag tag-past'>
+              <Star size={12} aria-hidden className={styles.starEmpty} />
+              {t('noReviews')}
+            </span>
           </span>
         )}
       </div>

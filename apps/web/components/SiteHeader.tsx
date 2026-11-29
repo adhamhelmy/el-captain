@@ -4,7 +4,6 @@ import { signOut, useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { homeForRole } from '@/lib/shared/routes';
 import { LocaleToggle } from './LocaleToggle';
-import { ThemeToggle } from './ThemeToggle';
 import { Logo } from './ui';
 import styles from './SiteHeader.module.css';
 
@@ -48,9 +47,8 @@ export function SiteHeader() {
               </Link>
             </>
           )}
-          {/* Signed-in visitors switch language and theme from the footer, which keeps the header to two actions. */}
+          {/* Signed-in visitors switch language from the footer, which keeps the header to two actions. */}
           {!data?.user && <LocaleToggle />}
-          {!data?.user && <ThemeToggle />}
         </div>
       </div>
     </header>

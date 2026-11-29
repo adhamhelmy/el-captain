@@ -7,9 +7,9 @@ import type { PublicCoach } from '@/api/types';
 import { useLocale } from '@/i18n/IntlProvider';
 import { openPage } from '@/nav/open';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, shadow } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
-import { Stripes } from '@/ui/Stripes';
+import { Banner } from '@/ui/Gradient';
 import { Tag } from '@/ui/Tag';
 import { Text } from '@/ui/Text';
 
@@ -26,11 +26,11 @@ export function CoachCard({ c }: { c: PublicCoach }) {
     <Pressable
       accessibilityRole="link"
       onPress={() => openPage(`/coach-profile/${c.id}`)}
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      style={[styles.card, shadow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.head}>
-        <Stripes />
+        <Banner />
         {c.photoUrl ? <Image source={{ uri: c.photoUrl }} style={styles.photo} contentFit="cover" /> : <Avatar name={c.name} />}
-        <View style={[styles.noReviews, { backgroundColor: colors.pastTint }]}>
+        <View style={[styles.noReviews, { backgroundColor: colors.surface }]}>
           <Star size={12} color={colors.text2} />
           <Text variant="label" style={styles.small}>
             {t('noReviews')}
@@ -38,7 +38,7 @@ export function CoachCard({ c }: { c: PublicCoach }) {
         </View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.title}>{c.name}</Text>
+        <Text weight="bold" style={styles.title}>{c.name}</Text>
         {c.sports.length > 0 && (
           <View style={styles.tags}>
             {c.sports.map((s) => (
@@ -46,7 +46,7 @@ export function CoachCard({ c }: { c: PublicCoach }) {
             ))}
           </View>
         )}
-        <View style={[styles.foot, { borderTopColor: colors.border }]}>
+        <View style={[styles.foot, { borderTopColor: colors.borderSoft }]}>
           <MapPin size={14} color={colors.text2} />
           <Text variant="label">{place || t('noLocation')}</Text>
         </View>
@@ -56,8 +56,8 @@ export function CoachCard({ c }: { c: PublicCoach }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.card + 2, overflow: 'hidden' },
-  head: { height: 96, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, overflow: 'hidden' },
+  card: { borderWidth: 1, borderRadius: radius.card },
+  head: { height: 112, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, overflow: 'hidden', borderTopLeftRadius: radius.card - 1, borderTopRightRadius: radius.card - 1 },
   photo: { width: 64, height: 64, borderRadius: 32 },
   noReviews: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 100, paddingHorizontal: 10, paddingVertical: 4 },
   small: { fontSize: 12 },

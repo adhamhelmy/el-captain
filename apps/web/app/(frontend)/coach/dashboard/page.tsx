@@ -94,7 +94,7 @@ export default function CoachDashboard() {
       <div className='between'>
         <div>
           <div className={`muted ${styles.welcome}`}>{t('welcome')}</div>
-          <div className='title'>{t('title', { name: isolate(name.split(' ')[0].toUpperCase()) })}</div>
+          <div className='title'>{t('title', { name: isolate(name.split(' ')[0]) })}</div>
         </div>
         <button type='button' className='btn' onClick={() => setAdding(true)}>
           {ts('add')}

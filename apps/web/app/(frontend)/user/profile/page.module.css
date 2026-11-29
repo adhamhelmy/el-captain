@@ -1,2 +1,11 @@
 .page { max-width: 720px; }
 .favouritesLabel { margin-bottom: 10px; }
+/* Links card: phones only. */
+.links { display: none; }
+@media (max-width: 759px) {
+  .links { display: flex; flex-direction: column; padding: 8px 20px; }
+  .link { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-size: 15px; font-weight: 600; color: var(--text); background: none; border: none; border-bottom: 1px solid var(--border-soft); text-align: start; }
+  .link:last-child { border-bottom: none; }
+  .link:hover { color: var(--text); }
+  .logout, .logout:hover { color: var(--warn); }
+}

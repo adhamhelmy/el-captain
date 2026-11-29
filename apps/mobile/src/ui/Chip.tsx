@@ -10,8 +10,8 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={[styles.chip, { borderColor: on ? colors.accentText : colors.border, backgroundColor: on ? colors.accentTag : colors.surface2 }]}>
-      <Text variant="label" style={{ color: on ? colors.accentText : colors.text2 }}>
+      style={[styles.chip, { borderColor: on ? colors.focus : colors.border, backgroundColor: on ? colors.accent : colors.surface }]}>
+      <Text variant="label" weight="semibold" style={{ color: on ? colors.onAccent : colors.text2 }}>
         {label}
       </Text>
     </Pressable>

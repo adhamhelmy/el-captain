@@ -23,5 +23,5 @@ export function NoticeBanner() {
 }
 
 const styles = StyleSheet.create({
-  banner: { position: 'absolute', left: 16, right: 16, padding: 14, borderRadius: 12, borderWidth: 1, zIndex: 10 },
+  banner: { position: 'absolute', left: 16, right: 16, padding: 14, borderRadius: 16, borderWidth: 1, zIndex: 10 },
 });

@@ -4,13 +4,13 @@ import { useTranslations } from 'use-intl';
 import type { Session } from '@/api/types';
 import { openPage } from '@/nav/open';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
-import { Stripes } from '@/ui/Stripes';
+import { radius, shadow } from '@/theme/tokens';
+import { Banner } from '@/ui/Gradient';
 import { Tag, typeTagKind } from '@/ui/Tag';
 import { Text } from '@/ui/Text';
 import { useSessionLabels } from './labels';
 
-/** The web's SessionCard: cover or stripes with sport and type, then title, coach · place, start and price. */
+/** The web's SessionCard: cover or navy banner with sport and type, then title, coach · place, start and price. */
 export function SessionCard({ s }: { s: Session }) {
   const { colors } = useTheme();
   const l = useSessionLabels();
@@ -19,27 +19,30 @@ export function SessionCard({ s }: { s: Session }) {
     <Pressable
       accessibilityRole="link"
       onPress={() => openPage(`/session/${s.id}`)}
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      style={[styles.card, shadow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.head}>
         {s.coverUrl ? (
           <>
             <Image source={{ uri: s.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <View style={[StyleSheet.absoluteFill, styles.shade]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.mediaScrim }]} />
           </>
         ) : (
-          <Stripes />
+          <Banner />
         )}
-        <Text variant="title" style={[styles.cat, { color: s.coverUrl ? colors.accent : colors.accentText }]}>
+        {/* The type tag sits top-end in a white pill so its colours stay readable on navy. */}
+        <View style={[styles.tag, { backgroundColor: colors.surface }]}>
+          <Tag kind={typeTagKind(s.type)} label={td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')} />
+        </View>
+        <Text variant="title" style={[styles.cat, { color: colors.onHero }]}>
           {l.sport(s.sport)}
         </Text>
-        <Tag kind={typeTagKind(s.type)} label={td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')} />
       </View>
       <View style={styles.body}>
-        <Text style={styles.title}>{l.title(s)}</Text>
+        <Text weight="bold" style={styles.title}>{l.title(s)}</Text>
         <Text variant="label">
           {s.coach.name} · {s.venue.name}
         </Text>
-        <View style={[styles.foot, { borderTopColor: colors.border }]}>
+        <View style={[styles.foot, { borderTopColor: colors.borderSoft }]}>
           <Text variant="label">{l.when(s.startsAt)}</Text>
           <Text variant="label" style={{ color: colors.text }}>
             {l.price(s.price)}
@@ -51,10 +54,10 @@ export function SessionCard({ s }: { s: Session }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.card + 2, overflow: 'hidden' },
-  head: { height: 96, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, overflow: 'hidden' },
-  shade: { backgroundColor: 'rgba(14, 18, 0, 0.5)' },
-  cat: { fontSize: 40, lineHeight: 44 },
+  card: { borderWidth: 1, borderRadius: radius.card },
+  head: { height: 112, justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, overflow: 'hidden', borderTopLeftRadius: radius.card - 1, borderTopRightRadius: radius.card - 1 },
+  tag: { alignSelf: 'flex-end', borderRadius: 100 },
+  cat: { fontSize: 22, lineHeight: 26, alignSelf: 'flex-start' },
   body: { padding: 18, gap: 6 },
   title: { fontSize: 17 },
   foot: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, paddingTop: 12, marginTop: 6 },

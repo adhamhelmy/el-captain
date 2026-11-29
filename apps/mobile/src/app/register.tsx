@@ -10,6 +10,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { LinkText } from '@/ui/LinkText';
+import { AuthBrand } from '@/ui/AuthBrand';
 import { Logo } from '@/ui/Logo';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -24,7 +25,7 @@ function RoleCard({ on, title, sub, onPress }: { on: boolean; title: string; sub
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
-      style={[styles.role, { backgroundColor: on ? colors.accentTint : colors.surface, borderColor: on ? colors.accentText : colors.border }]}>
+      style={[styles.role, { backgroundColor: on ? colors.accentTint : colors.surface, borderColor: on ? colors.focus : colors.border }]}>
       <Text style={styles.roleTitle}>{title}</Text>
       <Text variant="label">{sub}</Text>
     </Pressable>
@@ -111,6 +112,7 @@ export default function Register() {
 
   return (
     <Screen>
+      <AuthBrand coach={role === 'coach'} />
       <LinkText label={t('haveAccount').replace(/<\/?link>/g, '')} onPress={() => router.back()} muted />
       <View style={styles.head}>
         <Text variant="display">{t('title')}</Text>
@@ -179,8 +181,8 @@ export default function Register() {
 const styles = StyleSheet.create({
   head: { gap: 6, marginTop: 8 },
   roles: { flexDirection: 'row', gap: 10 },
-  role: { flex: 1, borderWidth: 1, borderRadius: 12, padding: 14, gap: 4 },
+  role: { flex: 1, borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
   roleTitle: { fontSize: 15 },
-  notice: { borderWidth: 1, borderRadius: 10, padding: 12 },
+  notice: { borderWidth: 1, borderRadius: 14, padding: 12 },
   ltr: { writingDirection: 'ltr', textAlign: 'left' },
 });

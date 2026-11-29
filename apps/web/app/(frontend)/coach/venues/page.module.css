@@ -5,9 +5,9 @@
 .map { font-size: 13px; font-weight: 600; }
 .end { justify-self: end; }
 .edit { min-height: 36px; }
-.empty { padding: 56px 24px; text-align: center; border: 1.5px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.empty { padding: 56px 24px; text-align: center; border: 1.5px dashed var(--border); border-radius: 20px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .emptyTitle { font-weight: 700; font-size: 16px; }
-.cards { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.cards { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
 .card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .card:last-child { border-bottom: none; }
 .cardTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

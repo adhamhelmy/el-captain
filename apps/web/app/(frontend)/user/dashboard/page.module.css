@@ -1,8 +1,9 @@
 .page { gap: 36px; }
 .welcome { font-size: 14px; }
-/* The next session as one big lime card. */
-.next { border-radius: 18px; padding: 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; text-align: start; white-space: normal; }
-.nextLabel { font-size: 13px; }
-.nextTitle { font-size: 52px; line-height: 1; margin-top: 10px; letter-spacing: 0; }
-.nextWhen { font-size: 15px; margin-top: 8px; font-weight: 400; }
-.viewDetails { font-size: 15px; }
+/* The next session on the navy gradient panel. */
+.next { padding: clamp(22px, 4vw, 32px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; text-align: start; }
+.next:hover { color: var(--on-hero); }
+.nextLabel { margin-bottom: 0; }
+.nextTitle { font-size: clamp(24px, 3.4vw, 32px); margin-top: 10px; }
+.nextWhen { font-size: 15px; margin-top: 8px; }
+.viewDetails { background: var(--accent); color: var(--on-accent); padding: 11px 18px; border-radius: 100px; font-weight: 800; font-size: 14px; white-space: nowrap; }

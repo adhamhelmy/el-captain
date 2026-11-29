@@ -97,15 +97,31 @@ export function CoachCard({
   );
 }
 
-export function Stats({ items, small }: Readonly<{ items: [string | number, string][]; small?: boolean }>) {
+/** Stat tiles; an item with an href is a link to the list it counts. `three` keeps three tiles in one row on phones. */
+export function Stats({
+  items,
+  small,
+  three,
+}: Readonly<{ items: [string | number, string, string?][]; small?: boolean; three?: boolean }>) {
   return (
-    <div className={small ? 'stats small' : 'stats'}>
-      {items.map(([value, label]) => (
-        <div key={label} className='stat'>
-          <div className='stat-value'>{value}</div>
-          <div className='stat-label'>{label}</div>
-        </div>
-      ))}
+    <div className={['stats', small && 'small', three && 'three'].filter(Boolean).join(' ')}>
+      {items.map(([value, label, href]) => {
+        const body = (
+          <>
+            <div className='stat-value'>{value}</div>
+            <div className='stat-label'>{label}</div>
+          </>
+        );
+        return href ? (
+          <Link key={label} href={href} className='stat'>
+            {body}
+          </Link>
+        ) : (
+          <div key={label} className='stat'>
+            {body}
+          </div>
+        );
+      })}
     </div>
   );
 }

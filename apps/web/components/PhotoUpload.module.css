@@ -14,7 +14,7 @@
 /* What a click does, shown over the photo on hover and keyboard focus. Dark scrim in both themes, since it sits on a photo. */
 .overlay {
   position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 12px; background: rgba(14, 18, 0, 0.6); color: #f4f5f0; font-size: 12px; font-weight: 700; line-height: 1.25;
+  padding: 12px; background: var(--media-scrim); color: var(--on-media); font-size: 12px; font-weight: 700; line-height: 1.25;
   opacity: 0; transition: opacity 0.15s;
 }
 .target:hover .overlay, .target:focus-visible .overlay, .busy .overlay { opacity: 1; }

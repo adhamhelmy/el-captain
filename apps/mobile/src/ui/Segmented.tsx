@@ -8,7 +8,7 @@ type Option<V extends string> = { value: V; label: string };
 export function Segmented<V extends string>({ options, value, onChange, label }: { options: Option<V>[]; value: V; onChange: (v: V) => void; label: string }) {
   const { colors } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.seg, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.seg, { backgroundColor: colors.surface2 }]}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -17,8 +17,8 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             onPress={() => !on && onChange(o.value)}
-            style={[styles.item, on && { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text variant="label" style={{ color: on ? colors.text : colors.text2 }}>
+            style={[styles.item, on && { backgroundColor: colors.accent }]}>
+            <Text variant="label" weight="semibold" style={{ color: on ? colors.onAccent : colors.text2 }}>
               {o.label}
             </Text>
           </Pressable>
@@ -29,6 +29,6 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
 }
 
 const styles = StyleSheet.create({
-  seg: { flexDirection: 'row', borderWidth: 1, borderRadius: 10, padding: 3, gap: 3 },
-  item: { flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 8 },
+  seg: { flexDirection: 'row', borderRadius: 100, padding: 4, gap: 4 },
+  item: { flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 100, paddingHorizontal: 10 },
 });

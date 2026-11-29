@@ -5,6 +5,7 @@ import { MAX_AGE, MIN_AGE, type Gender } from '@el-captain/rules/profile-rules';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFormatter, useTranslations } from 'use-intl';
+import { ProfileLinks } from '@/account/ProfileLinks';
 import { Settings } from '@/account/Settings';
 import { profileProblems } from '@/account/rules';
 import { typedDate } from '@/account/typed-date';
@@ -135,7 +136,8 @@ export default function Profile() {
               }}
             />
           )}
-          <Settings />
+          <Settings logOut={false} />
+          <ProfileLinks />
         </>
       ) : (
         <FadeIn>
@@ -143,7 +145,7 @@ export default function Profile() {
             <View style={styles.head}>
               <Avatar name={form.name || me.name} />
               <View style={styles.headText}>
-                <Text style={styles.name}>{form.name}</Text>
+                <Text weight="bold" style={styles.name}>{form.name}</Text>
                 <Text variant="label">
                   {t('memberSince', {
                     date: f.dateTime(new Date(me.createdAt), {
@@ -214,7 +216,8 @@ export default function Profile() {
             {saved && <Text style={{ color: colors.accentText }}>{tc('saved')}</Text>}
             <Button label={tc('save')} onPress={save} busy={busy} />
           </Card>
-          <Settings />
+          <Settings logOut={false} />
+          <ProfileLinks />
         </FadeIn>
       )}
     </Screen>

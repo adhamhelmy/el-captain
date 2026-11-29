@@ -3,23 +3,23 @@
   margin: 0; padding: 0; border: none; max-width: none; max-height: none; width: 100vw; height: 100dvh;
   background: transparent; display: flex; align-items: center; justify-content: center;
 }
-.lightbox::backdrop { background: rgba(8, 9, 11, 0.88); }
+.lightbox::backdrop { background: var(--lightbox-backdrop); }
 .lightbox:focus { outline: none; }
-.frame { position: relative; display: flex; border-radius: 14px; overflow: hidden; background: #0b0c0e; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); }
+.frame { position: relative; display: flex; border-radius: 18px; overflow: hidden; background: var(--navy); box-shadow: var(--shadow-pop); }
 .frame > img, .frame > video { display: block; max-width: min(1100px, 92vw); max-height: 86dvh; width: auto; height: auto; object-fit: contain; }
 /* Documents (PDFs) have no shape of their own, so they get a tall page-like frame. */
-.frame > iframe { display: block; width: min(900px, 92vw); height: min(86dvh, calc(100dvh - 120px)); border: none; background: #fff; }
+.frame > iframe { display: block; width: min(900px, 92vw); height: min(86dvh, calc(100dvh - 120px)); border: none; background: var(--surface); }
 /* A document keeps its viewer's toolbar clear: the frame leaves room above it and close sits there. */
 .doc { overflow: visible; margin-top: 56px; background: none; box-shadow: none; }
-.doc > iframe { border-radius: 14px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); }
+.doc > iframe { border-radius: 18px; box-shadow: var(--shadow-pop); }
 .doc > .close { top: -54px; inset-inline-end: 0; }
 /* Controls sit on the media, so they keep a dark scrim and light ink in both themes. */
 .control {
   position: absolute; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: none; padding: 0;
-  display: flex; align-items: center; justify-content: center; background: rgba(14, 18, 0, 0.55); color: #f4f5f0; line-height: 1;
-  box-shadow: 0 0 0 1px rgba(244, 245, 240, 0.18);
+  display: flex; align-items: center; justify-content: center; background: var(--media-scrim); color: var(--on-media); line-height: 1;
+  box-shadow: 0 0 0 1px var(--on-hero-line);
 }
-.control:hover { background: rgba(14, 18, 0, 0.8); }
+.control:hover { background: var(--media-scrim); }
 .control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .prev, .next { top: 50%; transform: translateY(-50%); font-size: 30px; }
 .prev { inset-inline-start: 12px; }

@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   drop: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.card, padding: 20, alignItems: 'center', gap: 6 },
   cert: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: radius.card, padding: 12 },
-  badge: { width: 44, height: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 11 },
 });

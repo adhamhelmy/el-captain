@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { LocaleToggle } from '@/components/LocaleToggle';
 import { SiteHeader } from '@/components/SiteHeader';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import styles from './layout.module.css';
 
 export default function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -25,7 +24,6 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
               {t('contact')}
             </Link>
             <LocaleToggle />
-            <ThemeToggle />
           </div>
         </div>
       </footer>

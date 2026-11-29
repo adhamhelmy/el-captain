@@ -8,7 +8,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { signInError, type SignInError } from '@/auth/sign-in-error';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
-import { Logo } from '@/ui/Logo';
+import { AuthBrand } from '@/ui/AuthBrand';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
@@ -68,7 +68,7 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Logo />
+      <AuthBrand />
       <View style={styles.head}>
         <Text variant="display">{t('title')}</Text>
         <Text muted>{t('sub')}</Text>

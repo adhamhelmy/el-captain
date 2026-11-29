@@ -12,6 +12,7 @@ import { getMe } from '@/lib/client/member-api';
 import { listSessions, mySessions } from '@/lib/client/session-api';
 import { useSessionLabels } from '@/lib/client/session-labels';
 import type { SessionDTO } from '@/lib/server/dto';
+import { DASHBOARD_STATS } from '@/lib/shared/member-nav';
 import styles from './page.module.css';
 
 /** Bookings listed under the next-session card; the rest are on My sessions. */
@@ -46,16 +47,16 @@ export default function UserDashboard() {
     <div className={`page stack ${styles.page}`}>
       <div>
         <div className={`muted ${styles.welcome}`}>{t('welcome')}</div>
-        <div className='title'>{t('title', { name: isolate(name.split(' ')[0].toUpperCase()) })}</div>
+        <div className='title'>{t('title', { name: isolate(name.split(' ')[0]) })}</div>
       </div>
       {next && (
-        <Link href={`/user/sessions/${next.id}`} className={`btn ${styles.next}`}>
+        <Link href={`/user/sessions/${next.id}`} className={`hero-panel ${styles.next}`}>
           <div>
-            <div className={`overline ${styles.nextLabel}`}>{t('nextSession')}</div>
+            <div className={`eyebrow ${styles.nextLabel}`}>{t('nextSession')}</div>
             <div className={`display ${styles.nextTitle}`} dir='auto'>
               {l.title(next)}
             </div>
-            <div className={styles.nextWhen}>
+            <div className={`muted ${styles.nextWhen}`}>
               <bdi>{next.coach.name}</bdi> · {l.when(next.startsAt)}
             </div>
           </div>
@@ -63,11 +64,8 @@ export default function UserDashboard() {
         </Link>
       )}
       <Stats
-        items={[
-          [upcoming?.length ?? 0, t('stats.upcoming')],
-          [completed, t('stats.completed')],
-          [coaches, t('stats.coaches')],
-        ]}
+        three
+        items={DASHBOARD_STATS.map(({ key, href }) => [{ upcoming: upcoming?.length ?? 0, completed, coaches }[key], t(`stats.${key}`), href])}
       />
       {upcoming && (upcoming.length === 0 || later.length > 0) && (
         <div>

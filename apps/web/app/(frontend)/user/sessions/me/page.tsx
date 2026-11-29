@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { MyCoachesList } from '@/components/MyCoaches';
 import { RequestList } from '@/components/RequestList';
 import { exploreLink } from '@/components/rich';
 import { PhaseTag, TypeTag } from '@/components/sessions';
@@ -9,19 +11,33 @@ import { Segmented } from '@/components/ui';
 import { myRequests, mySessions } from '@/lib/client/session-api';
 import { useSessionLabels } from '@/lib/client/session-labels';
 import type { RequestDTO, SessionDTO } from '@/lib/server/dto';
+import { sessionsTabOf, type SessionsTab as Tab } from '@/lib/shared/member-nav';
 import styles from './page.module.css';
 
-type Tab = 'upcoming' | 'past' | 'requests';
-
+/** Opens on the tab named by `?tab=` (the dashboard's Completed tile asks for Past). Keyed so a new link resets it. */
 export default function MySessionsPage() {
+  return (
+    <Suspense>
+      <FromLink />
+    </Suspense>
+  );
+}
+
+function FromLink() {
+  const tab = sessionsTabOf(useSearchParams().get('tab'));
+  return <MySessions key={tab} initial={tab} />;
+}
+
+function MySessions({ initial }: Readonly<{ initial: Tab }>) {
   const t = useTranslations('userSessions');
   const l = useSessionLabels();
-  const [tab, setTab] = useState<Tab>('upcoming');
+  const [tab, setTab] = useState<Tab>(initial);
   const [list, setList] = useState<SessionDTO[] | null>(null);
   const [requests, setRequests] = useState<RequestDTO[] | null>(null);
 
   useEffect(() => {
     let stale = false;
+    if (tab === 'coaches') return;
     if (tab === 'requests') {
       myRequests()
         .then((r) => !stale && setRequests(r.ok ? r.data : []))
@@ -45,14 +61,17 @@ export default function MySessionsPage() {
             [t('upcoming'), 'upcoming'],
             [t('past'), 'past'],
             [t('requests'), 'requests'],
+            [t('coaches'), 'coaches'],
           ]}
           value={tab}
           onChange={setTab}
         />
       </div>
-      {tab === 'requests' ? (
-        requests && <RequestList role='member' requests={requests} onChange={(r) => setRequests(requests.map((x) => (x.id === r.id ? r : x)))} />
-      ) : (
+      {tab === 'coaches' && <MyCoachesList />}
+      {tab === 'requests' && requests && (
+        <RequestList role='member' requests={requests} onChange={(r) => setRequests(requests.map((x) => (x.id === r.id ? r : x)))} />
+      )}
+      {(tab === 'upcoming' || tab === 'past') && (
         <div className={`stack ${styles.list}`}>
           {list?.map((s) => (
             <div key={s.id} className='row'>
