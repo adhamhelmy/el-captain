@@ -2,6 +2,28 @@
 
 Open work, grouped by area. Each area is ordered by priority.
 
+## Store launch
+
+Apple takes ~1 week, Google ~3–4 weeks. Start Google first.
+
+- [ ] **Sign up for Google Play** ($25, one time) as an individual
+- [ ] **Sign up for Apple Developer** ($99 a year) as an individual
+- [ ] **Start Google's closed test.** 12+ testers for 14 days. The 14 days are the slow part.
+- [ ] **Code changes first** (see below)
+- [ ] **Store listings:** screenshots, descriptions, privacy forms
+- [ ] **Test logins for the reviewers** (one user, one coach)
+- [ ] **Submit to Apple**
+- [ ] **Submit to Google** once the 14 days are up
+
+**Code changes first:**
+
+- [ ] **Account deletion works.** The button exists, but the server can't delete yet (see Platform). Coaches too, not just members.
+- [ ] **Privacy policy page** on the website
+- [ ] **App IDs in app.json**, e.g. `com.elcaptain.app`. Can never change after launch.
+- [ ] **Photo permission text** for iOS (why the app needs photos)
+- [ ] **eas.json + live server address.** Builds must point at the real https server with live Paymob keys, not the laptop.
+- [ ] **Check Arabic** in a real build (it crashes in Expo Go, see Mobile)
+
 ## Security
 
 - **Rate limits** on login, sign-up, forgot-password and resend, per IP and per email. Store them in the DB so they work on Vercel.
