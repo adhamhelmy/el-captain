@@ -67,18 +67,17 @@ el-captain/
 ### Prerequisites
 
 - Node.js 20+
-- A Supabase project (PostgreSQL)
+- Docker, for the local development database
+- The live site uses a Supabase project (PostgreSQL); local development never touches it
 
 ### Environment Variables
 
 Copy `apps/web/.env.example` to `apps/web/.env` and fill in:
 
 ```env
-# Supabase pooler URL (port 6543) — used at runtime
-DATABASE_URL="postgresql://..."
-
-# Supabase direct URL (port 5432) — used for migrations
-DIRECT_URL="postgresql://..."
+# Local development database (see Database below). On Vercel these are the Supabase pooler (6543) and direct (5432) URLs.
+DATABASE_URL="postgresql://elcaptain:elcaptain@localhost:5442/el_captain_dev"
+DIRECT_URL="postgresql://elcaptain:elcaptain@localhost:5442/el_captain_dev"
 
 # Generate with: openssl rand -base64 32
 NEXTAUTH_SECRET="..."
@@ -103,13 +102,22 @@ cd apps/web && npm run dev
 
 ### Database
 
+Development uses its own Postgres in Docker, so nothing you do locally reaches el-captain.app:
+
 ```bash
+# Once: start the dev database (it restarts with Docker)
+docker run -d --name el-captain-postgres --restart unless-stopped \
+  -e POSTGRES_USER=elcaptain -e POSTGRES_PASSWORD=elcaptain -e POSTGRES_DB=el_captain_dev \
+  -p 127.0.0.1:5442:5432 -v el-captain-pgdata:/var/lib/postgresql/data postgres:17
+
 # Apply migrations (uses DIRECT_URL)
 cd apps/web && npx prisma migrate dev
 
-# Seed with sample data
-cd apps/web && npm run db:seed
+# Seed with sample data, then the test accounts (password test1234)
+cd apps/web && npm run db:seed && npm run db:seed:test
 ```
+
+The live database is only changed by deploys: Vercel runs `prisma migrate deploy` on every build.
 
 ---
 
