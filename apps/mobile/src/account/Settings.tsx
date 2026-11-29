@@ -1,10 +1,11 @@
-import { CHANGE_PASSWORD_ERRORS, pickError } from '@el-captain/rules/error-codes';
+import { CHANGE_PASSWORD_ERRORS, DELETE_ACCOUNT_ERRORS, pickError } from '@el-captain/rules/error-codes';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { api, ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/IntlProvider';
+import { openLegal } from '@/nav/legal';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -109,23 +110,25 @@ function PasswordSetting() {
   );
 }
 
-/** Apple requires in-app deletion. The API has no delete yet (todos.md), so a failure explains that. */
+/** Apple requires in-app deletion. The server cancels and refunds what's upcoming, then wipes the account; signing out follows. */
 function DeleteAccount() {
   const t = useTranslations('profile');
   const tc = useTranslations('common');
+  const te = useTranslations('errors');
   const { colors } = useTheme();
   const { signOut } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function remove() {
     setBusy(true);
     try {
       await api('/api/users/me', { method: 'DELETE' });
       await signOut();
-    } catch {
-      setUnavailable(true);
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : undefined;
+      setError(code === 'network' ? 'network' : pickError(DELETE_ACCOUNT_ERRORS, code));
     } finally {
       setBusy(false);
     }
@@ -139,18 +142,33 @@ function DeleteAccount() {
         <View style={[styles.danger, { borderColor: colors.warn, backgroundColor: colors.warnTint }]}>
           <Text variant="title">{t('deleteConfirmTitle')}</Text>
           <Text muted>{t('deleteConfirmText')}</Text>
-          {unavailable && <Text style={{ color: colors.warn }}>{t('deleteUnavailable')}</Text>}
+          {error && <Text style={{ color: colors.warn }}>{te(error)}</Text>}
           <Button label={t('deleteConfirm')} variant="danger" onPress={remove} busy={busy} />
           <Button
             label={tc('cancel')}
             variant="secondary"
             onPress={() => {
               setConfirming(false);
-              setUnavailable(false);
+              setError(null);
             }}
           />
         </View>
       )}
+    </SettingRow>
+  );
+}
+
+/** Privacy, terms and refunds, which the stores want reachable from inside the app. */
+function LegalLinks() {
+  const t = useTranslations('profile');
+  const { locale } = useLocale();
+  return (
+    <SettingRow label={t('legal')}>
+      <View style={styles.legal}>
+        <LinkText label={t('privacy')} onPress={() => openLegal('privacy', locale)} />
+        <LinkText label={t('terms')} onPress={() => openLegal('terms', locale)} />
+        <LinkText label={t('refunds')} onPress={() => openLegal('refunds', locale)} />
+      </View>
     </SettingRow>
   );
 }
@@ -176,6 +194,7 @@ export function Settings({ logOut = true }: Readonly<{ logOut?: boolean }>) {
           />
         </SettingRow>
         <PasswordSetting />
+        <LegalLinks />
         <DeleteAccount />
       </Card>
       {logOut && <Button label={tc('logOut')} variant="secondary" onPress={() => signOut()} />}
@@ -186,4 +205,5 @@ export function Settings({ logOut = true }: Readonly<{ logOut?: boolean }>) {
 const styles = StyleSheet.create({
   form: { gap: 14, marginTop: 4 },
   danger: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 12 },
+  legal: { gap: 10, alignItems: 'flex-start' },
 });

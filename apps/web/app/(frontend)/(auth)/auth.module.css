@@ -7,6 +7,8 @@
 .back { font-size: 14px; }
 .error { color: var(--warn); font-size: 13px; }
 .foot { font-size: 14px; text-align: center; }
+.agree { font-size: 13px; line-height: 1.5; text-align: center; }
+.agree a { color: inherit; text-decoration: underline; }
 
 /* Login: password label with the forgot link beside it. */
 .passwordHead { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }

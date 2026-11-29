@@ -17,6 +17,8 @@ export const loginLink = linkTo('/login');
 export const registerLink = linkTo('/register');
 export const exploreLink = linkTo('/user/explore');
 export const contactLink = linkTo('/contact');
+export const termsLink = linkTo('/terms');
+export const privacyLink = linkTo('/privacy');
 
 /** Emphasised user data inside a sentence, e.g. the email address a link went to. */
 export const strong = (chunks: ReactNode) => <bdi className={styles.strong}>{chunks}</bdi>;

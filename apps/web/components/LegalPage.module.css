@@ -1,0 +1,10 @@
+.page { max-width: 760px; }
+.title { font-size: clamp(40px, 6vw, 64px); letter-spacing: 0; }
+.intro { font-size: 17px; line-height: 1.7; margin: 24px 0 40px; text-wrap: pretty; }
+.section { margin-bottom: 32px; }
+.heading { font-size: 20px; font-weight: 700; margin: 0 0 10px; }
+.line { font-size: 15px; line-height: 1.75; margin: 0 0 8px; text-wrap: pretty; }
+.contact { font-size: 15px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+/* Opened with ?lang=ar from the app while the site itself is in English: use the Arabic font here too. */
+.page:lang(ar) { font-family: var(--font-cairo), sans-serif; }
+.page:lang(ar) .title { font-family: var(--font-cairo), sans-serif; line-height: 1.25; }

@@ -40,3 +40,7 @@ So the member dashboard shows "Your next session" and "Coming up":
 They go away with the "Test: …" sessions in the cleanup below. Once those dates pass, the dashboard has no upcoming session again.
 
 Cleanup: delete the `@test.elcaptain.com` users, then the sessions titled "Test: …" (including "Test: Book me …") and the "Private yoga" session (if not already gone with its member), then the "Test: Al-Azhar Park Lawn" venue.
+
+## Deleted account (added 2026-11-29, by hand)
+
+`deleted-cmx23uokp0000qtttqe2h6d9x@deleted.invalid` ("Deleted user"): made as delete-me@test.elcaptain.com with two bookings on "Test: Book me" sessions, then deleted through the account deletion code to check it. Its two bookings are cancelled. Cleanup: delete that user.

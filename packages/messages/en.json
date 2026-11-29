@@ -99,7 +99,10 @@
     "copyright": "© 2026 El Captain",
     "about": "About",
     "faq": "FAQ",
-    "contact": "Contact"
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "refunds": "Refunds"
   },
   "authBrand": {
     "title": "Every session<br></br><accent>counts.</accent>",
@@ -166,7 +169,7 @@
       },
       "cancel": {
         "q": "Can I cancel a booking?",
-        "a": "Yes. Cancel from My sessions up to 12 hours before the start for a full refund. Later cancellations follow the coach’s policy."
+        "a": "Yes. Cancel from My sessions up to 2 hours before the start for a full refund. After that, the booking can’t be cancelled."
       },
       "types": {
         "q": "What’s the difference between group and private sessions?",
@@ -332,7 +335,8 @@
     "payment_unavailable": "Card payment isn’t available right now. Try again in a minute.",
     "payment_closed": "The time to pay for this has passed.",
     "payment_method_unavailable": "That way to pay isn’t available for this session.",
-    "cash_limit": "You have cash sessions the coach hasn’t marked paid yet. Pay by card, or settle with the coach first."
+    "cash_limit": "You have cash sessions the coach hasn’t marked paid yet. Pay by card, or settle with the coach first.",
+    "session_soon": "You have a session in the next 2 hours. You can delete your account once it’s over."
   },
   "login": {
     "title": "Welcome back",
@@ -366,7 +370,8 @@
     "submitCoach": "Create coach account",
     "confirmed": "I've confirmed, continue",
     "checkTextCoach": "We sent a confirmation link to <b>{email}</b>. Open it and you'll go straight to setting up your coach profile. The link expires in 24 hours.",
-    "wrongAddress": "Wrong address? <again>Start again</again>"
+    "wrongAddress": "Wrong address? <again>Start again</again>",
+    "agree": "By creating an account, you agree to the <terms>Terms of use</terms> and <privacy>Privacy policy</privacy>."
   },
   "forgot": {
     "back": "← Back to log in",
@@ -446,9 +451,12 @@
     "deleteAccount": "Delete account",
     "deleteHint": "Remove your account and personal details for good",
     "deleteConfirmTitle": "Delete your account?",
-    "deleteConfirmText": "This removes your account and personal details. It can't be undone.",
+    "deleteConfirmText": "Your upcoming bookings and sessions are cancelled and refunded, and your personal details and files are erased. Records of past bookings and payments are kept without your name. This can’t be undone.",
     "deleteConfirm": "Delete my account",
-    "deleteUnavailable": "Deleting accounts isn't available yet. Contact us and we'll do it for you."
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "refunds": "Refund policy",
+    "legal": "Legal"
   },
   "status": {
     "active": "Active",
@@ -1029,5 +1037,221 @@
     "manage": "Manage locations",
     "newLink": "+ New location",
     "line": "{address}, {city}"
+  },
+  "legal": {
+    "updated": "Last updated: 29 November 2026",
+    "contactLine": "Questions? Email support@el-captain.app.",
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "title": "Privacy policy",
+      "intro": "El Captain runs el-captain.app and the El Captain app, where members in Egypt find and book sessions with sports coaches. This policy explains what we collect, why, and the choices you have.",
+      "sections": {
+        "s1": {
+          "title": "What we collect",
+          "body": {
+            "p1": "Your account: name, email address and password. We only keep a scrambled (hashed) form of your password.",
+            "p2": "Members can add a phone number, birth date, gender and favourite sports. All of these are optional.",
+            "p3": "Coaches add a bio, city, photos and videos, a cover image, social media handles, a phone number, sports, languages, certificates, the places they train at, and private session prices.",
+            "p4": "What you do on El Captain: bookings, cancellations, private session requests, and payment records (amount, status and the payment provider's reference).",
+            "p5": "Your language choice, so emails reach you in the right language.",
+            "p6": "We don't collect your location, your contacts, or your card number."
+          }
+        },
+        "s2": {
+          "title": "Card payments",
+          "body": {
+            "p1": "Card payments are handled by Paymob. You type your card details on Paymob's page, and they never reach our servers. We keep the amount, the status and Paymob's reference, so we can confirm bookings and send refunds."
+          }
+        },
+        "s3": {
+          "title": "How we use it",
+          "body": {
+            "p1": "To run your account, take bookings and payments, and send refunds.",
+            "p2": "To email you about your account and bookings: confirmations, cancellations and password resets.",
+            "p3": "To review coaches before their profile goes live, and to keep the platform safe.",
+            "p4": "To answer you when you contact us.",
+            "p5": "We don't sell your data, we don't show ads, and we don't track you across other apps or websites."
+          }
+        },
+        "s4": {
+          "title": "Who can see it",
+          "body": {
+            "p1": "Anyone can see a coach's public profile and sessions.",
+            "p2": "A coach sees the name and email of the members booked on their sessions, and the requests sent to them.",
+            "p3": "Services that run El Captain for us: Vercel (hosting and file storage), Supabase (database), Resend (email), Paymob (payments) and Expo (app updates). They only use your data to provide their service to us.",
+            "p4": "Authorities, when Egyptian law requires it."
+          }
+        },
+        "s5": {
+          "title": "How long we keep it",
+          "body": {
+            "p1": "We keep your data while you have an account.",
+            "p2": "When you delete your account, we erase your personal details and uploaded files straight away. We keep the bookings and payments you were part of, with your name removed, for as long as tax and accounting law requires."
+          }
+        },
+        "s6": {
+          "title": "Your choices",
+          "body": {
+            "p1": "You can see and change your details on your profile at any time.",
+            "p2": "You can delete your account in the app (Profile → Settings → Delete account), on the website (your profile page), or by emailing support@el-captain.app.",
+            "p3": "You can ask us for a copy of your data, or ask any other question about it, at support@el-captain.app. We handle personal data in line with Egypt's Personal Data Protection Law (No. 151 of 2020)."
+          }
+        },
+        "s7": {
+          "title": "Security",
+          "body": {
+            "p1": "All traffic uses HTTPS, passwords are hashed, and coach certificates are only visible to our review team."
+          }
+        },
+        "s8": {
+          "title": "Age",
+          "body": {
+            "p1": "El Captain is for people aged 18 and over. Younger people can only use it with a parent or guardian's permission."
+          }
+        },
+        "s9": {
+          "title": "Changes",
+          "body": {
+            "p1": "If we change this policy, we'll update the date at the top. For important changes, we'll also email you."
+          }
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of use",
+      "title": "Terms of use",
+      "intro": "These terms apply when you use el-captain.app or the El Captain app. By creating an account, you agree to them.",
+      "sections": {
+        "s1": {
+          "title": "What El Captain is",
+          "body": {
+            "p1": "El Captain is a marketplace. It connects members with independent sports coaches, who set their own sessions, prices and places.",
+            "p2": "Coaches aren't El Captain employees. Each coach is responsible for the sessions they run."
+          }
+        },
+        "s2": {
+          "title": "Your account",
+          "body": {
+            "p1": "Give accurate details, keep your password to yourself, and use your account only for yourself.",
+            "p2": "You must be 18 or over, or have a parent or guardian's permission."
+          }
+        },
+        "s3": {
+          "title": "Booking and paying",
+          "body": {
+            "p1": "Prices are in Egyptian pounds (EGP) and are set by the coach. There's no membership fee.",
+            "p2": "You can pay by card through Paymob, or in cash at the session when the coach offers it.",
+            "p3": "When you choose card, we hold your spot for 15 minutes while you pay. If you don't pay in time, the spot is released.",
+            "p4": "When you choose cash, you pay the coach at the session. If two of your cash sessions haven't been marked as paid, you can't choose cash again until they are.",
+            "p5": "Cancellations and refunds follow our Refund and cancellation policy."
+          }
+        },
+        "s4": {
+          "title": "Coaches",
+          "body": {
+            "p1": "We review every coach before their profile goes live. Coaches must give true information about themselves and their qualifications.",
+            "p2": "Coaches must run their sessions as described, and cancel in the app if they can't. Cancelling refunds every member in full.",
+            "p3": "The platform fee and payout terms are agreed with each coach."
+          }
+        },
+        "s5": {
+          "title": "Health and safety",
+          "body": {
+            "p1": "Sports carry a risk of injury. Check with a doctor if you're not sure a session is right for you, and tell your coach about any injury or condition before you start.",
+            "p2": "To the extent the law allows, El Captain isn't responsible for injuries or losses during sessions run by coaches."
+          }
+        },
+        "s6": {
+          "title": "Your content",
+          "body": {
+            "p1": "You keep the rights to the photos, videos and text you upload. You let us show them on El Captain for as long as they're on your profile.",
+            "p2": "Don't upload anything that isn't yours, is misleading, or breaks the law."
+          }
+        },
+        "s7": {
+          "title": "Fair use",
+          "body": {
+            "p1": "Don't misuse El Captain. That includes fake bookings, harassing others, trying to get around payments, or interfering with the service.",
+            "p2": "We can suspend accounts that break these terms."
+          }
+        },
+        "s8": {
+          "title": "Deleting your account",
+          "body": {
+            "p1": "You can delete your account at any time. Your upcoming bookings and sessions are cancelled, and members are refunded. You can't delete your account within 2 hours of a booked session."
+          }
+        },
+        "s9": {
+          "title": "Liability",
+          "body": {
+            "p1": "We work to keep El Captain available and correct, but we can't promise it will always be. To the extent the law allows, our liability to you is limited to the amount you paid for the booking concerned."
+          }
+        },
+        "s10": {
+          "title": "Law",
+          "body": {
+            "p1": "These terms are governed by the laws of the Arab Republic of Egypt. Any dispute goes to the courts of Cairo."
+          }
+        },
+        "s11": {
+          "title": "Changes",
+          "body": {
+            "p1": "If we change these terms, we'll update the date at the top. For important changes, we'll also email you."
+          }
+        }
+      }
+    },
+    "refunds": {
+      "metaTitle": "Refund and cancellation policy",
+      "title": "Refund and cancellation policy",
+      "intro": "This policy explains when you can cancel a booking, and when and how you get your money back.",
+      "sections": {
+        "s1": {
+          "title": "You cancel a group session",
+          "body": {
+            "p1": "Cancel from My sessions at least 2 hours before the start, and you get a full refund to the card you paid with.",
+            "p2": "If you chose to pay in cash, there's nothing to refund.",
+            "p3": "Less than 2 hours before the start, you can't cancel, and there's no refund if you don't come."
+          }
+        },
+        "s2": {
+          "title": "The coach cancels",
+          "body": {
+            "p1": "If a coach or El Captain cancels a session, every booking is cancelled and every card payment is refunded in full, automatically. We email you when it happens."
+          }
+        },
+        "s3": {
+          "title": "Private sessions",
+          "body": {
+            "p1": "Only the coach can cancel a private session once it's booked. If they do, you get a full refund.",
+            "p2": "If you don't pay for an accepted private session by the deadline shown, the session is released and you aren't charged."
+          }
+        },
+        "s4": {
+          "title": "A held spot you didn't pay for",
+          "body": {
+            "p1": "When you choose card, your spot is held for 15 minutes. You can give it up at any time, and you aren't charged."
+          }
+        },
+        "s5": {
+          "title": "When the money arrives",
+          "body": {
+            "p1": "We start every refund straight away, through Paymob. Your bank usually shows it within 5 to 14 business days."
+          }
+        },
+        "s6": {
+          "title": "Deleting your account",
+          "body": {
+            "p1": "Deleting your account cancels your upcoming bookings and refunds them in full."
+          }
+        },
+        "s7": {
+          "title": "Something went wrong?",
+          "body": {
+            "p1": "If a session didn't happen as described, or a refund hasn't arrived, email support@el-captain.app within 7 days of the session, with the session name and date. We'll look into it and reply within one business day."
+          }
+        }
+      }
+    }
   }
 }
