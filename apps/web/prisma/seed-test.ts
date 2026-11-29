@@ -256,6 +256,40 @@ async function seedCalendar(members: { id: string }[], sports: Sports) {
   return plans.length + 1;
 }
 
+/** Open group sessions over the next two weeks, nobody booked, for trying the booking flow again and again. Topped up to 12 on every run. */
+async function seedBookable(sports: Sports) {
+  const { yoga, circuit, strength, spin } = sports;
+  const coach = await prisma.user.findUniqueOrThrow({ where: { email: 'coach@elcaptain.com' } });
+  const venues = await prisma.venue.findMany({ where: { coachId: coach.id, archivedAt: null }, take: 2 });
+  const title = 'Test: Book me';
+  const open = await prisma.session.count({ where: { coachId: coach.id, title: { startsWith: title }, startsAt: { gt: new Date() } } });
+  const kinds = [
+    { name: 'Circuit', sportId: circuit.id, hour: 18, price: 200 },
+    { name: 'Strength', sportId: strength.id, hour: 8, price: 300 },
+    { name: 'Spin', sportId: spin.id, hour: 7, price: 150 },
+    { name: 'Yoga', sportId: yoga.id, hour: 19, price: 0 },
+  ];
+  for (let i = open; i < 12; i++) {
+    const k = kinds[i % kinds.length];
+    await prisma.session.create({
+      data: {
+        coachId: coach.id,
+        sportId: k.sportId,
+        venueId: venues[i % venues.length].id,
+        type: 'GROUP',
+        level: 'ALL_LEVELS',
+        title: `${title} ${k.name} ${i + 1}`,
+        description: 'Open test session for trying the booking flow. Made by seed-test.ts.',
+        startsAt: cairo(1 + i, k.hour),
+        durationMin: 60,
+        price: k.price,
+        capacity: 10,
+      },
+    });
+  }
+  return Math.max(0, 12 - open);
+}
+
 async function main() {
   if (process.env.NODE_ENV === 'production') throw new Error('seed-test.ts adds fake accounts; it never runs in production.');
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
@@ -268,7 +302,7 @@ async function main() {
   const members = await seedMembers(passwordHash);
   await seedNewcomer(passwordHash);
   for (const c of COACHES) await seedCoach(c, passwordHash, admin.id, sports);
-  const sessions = await seedCalendar(members, sports);
+  const sessions = (await seedCalendar(members, sports)) + (await seedBookable(sports));
   console.log(`Test data ready: ${members.length} members, ${COACHES.length} coaches, ${sessions} new sessions. Password: ${PASSWORD}`);
 }
 

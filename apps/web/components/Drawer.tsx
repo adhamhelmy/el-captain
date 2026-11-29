@@ -15,18 +15,21 @@ const isTop = (el: HTMLElement | null) => {
 };
 
 /**
- * A panel that slides in from the end side over a backdrop (480px, or 520px when wide); full screen below 760px.
+ * A panel that slides in from the end side (or, as a `sheet`, up from the bottom on phones) over a backdrop (480px, or 520px when wide); full screen below 760px.
  * Drawers opened later stack on top, and Escape closes only the top one.
  */
 export function Drawer({
   title,
   wide,
+  sheet,
   onClose,
   footer,
   children,
 }: Readonly<{
   title: string;
   wide?: boolean;
+  /** On phones, rise from the bottom and fit the content instead of filling the screen. */
+  sheet?: boolean;
   onClose: () => void;
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -91,7 +94,7 @@ export function Drawer({
         tabIndex={-1}
         aria-modal
         aria-label={title}
-        className={wide ? `${styles.panel} ${styles.wide}` : styles.panel}
+        className={[styles.panel, wide && styles.wide, sheet && styles.sheet].filter(Boolean).join(' ')}
       >
         <div className={styles.head}>
           <div className={styles.title}>{title}</div>

@@ -59,7 +59,7 @@ export default function AdminCoachPage() {
 
   return (
     <div className={`page detail stack ${detail.page}`}>
-      <Back href='/admin/coaches'>{t('backCoaches')}</Back>
+      <Back href='/admin/coaches' label={t('backCoaches')} />
       <div className={detail.profile}>
         {c.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- a small Blob image

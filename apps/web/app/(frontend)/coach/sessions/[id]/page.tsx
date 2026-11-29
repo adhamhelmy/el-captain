@@ -131,7 +131,7 @@ export default function CoachSessionPage() {
 
   return (
     <div className={`page ${styles.page}`}>
-      <Back href={own ? '/coach/sessions/me' : '/coach/sessions'}>{own ? t('backToMine') : t('back')}</Back>
+      <Back href={own ? '/coach/sessions/me' : '/coach/sessions'} label={own ? t('backToMine') : t('back')} />
       <SessionCover url={s.coverUrl} />
 
       <div className={styles.hero}>

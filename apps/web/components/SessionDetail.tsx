@@ -5,9 +5,9 @@ import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { Clock, Gauge, MapPin } from 'lucide-react';
-import { MethodNote, MethodPicker } from '@/components/PaymentPanels';
+import { PaySheet } from '@/components/PaymentPanels';
 import { PhaseTag } from '@/components/sessions';
-import { Avatar, initialsOf } from '@/components/ui';
+import { Avatar, Back, initialsOf } from '@/components/ui';
 import { isolate } from '@/i18n/locale';
 import type { Result } from '@/lib/client/coach-api';
 import { bookSession, getSession, paySession, unbookSession } from '@/lib/client/session-api';
@@ -46,7 +46,8 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
   const [s, setS] = useState<SessionDetailDTO | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [method, setMethod] = useState<PaymentMethod>('card');
+  // Which pay sheet is open: for a new booking, or for paying a spot already held.
+  const [asking, setAsking] = useState<'book' | 'pay' | null>(null);
 
   const load = () =>
     getSession(id)
@@ -64,8 +65,6 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
   const full = s.booked >= s.capacity;
   const cancelBy = new Date(new Date(s.startsAt).getTime() - CANCEL_CUTOFF_MS);
 
-  const chosen = s.methods.includes(method) ? method : (s.methods[0] ?? 'card');
-
   /**
    * Books, pays or cancels. Paying by card goes off to the payment page, which sends the member back here:
    * stay busy until the page goes. Anything else reloads the session, which then shows the booking.
@@ -80,9 +79,18 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
     else setError(te(BOOK_ERRORS.find((c) => c === r.code) ?? 'generic'));
     setBusy(false);
   }
-  const book = () => run(() => bookSession(id, chosen));
   const unbook = () => run(() => unbookSession(id));
-  const pay = () => run(() => paySession(id, chosen));
+  const send = (kind: 'book' | 'pay', method: PaymentMethod) => run(() => (kind === 'book' ? bookSession(id, method) : paySession(id, method)));
+  // With a choice to make, Book opens the pay sheet first; with only one way (or nothing to pay) it goes straight on.
+  const start = (kind: 'book' | 'pay') => {
+    if (s.price > 0 && s.methods.length > 1) setAsking(kind);
+    else void send(kind, s.methods[0] ?? 'card');
+  };
+  const confirm = (method: PaymentMethod) => {
+    const kind = asking!;
+    setAsking(null);
+    void send(kind, method);
+  };
 
   const cta = (label: string, onClick?: () => void, href?: string) => (
     <div className={styles.cta}>
@@ -104,15 +112,13 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
   const open = phase === 'upcoming' && !s.bookedByMe;
 
   return (
-    <div className={`page detail ${styles.page} ${phase === 'upcoming' ? styles.withBar : ''}`}>
+    <div className={`page detail ${styles.page} ${phase === 'upcoming' && !s.bookedByMe ? styles.withBar : ''}`}>
+      <Back href={guest ? '/explore' : '/user/explore'} label={t('backToExplore')} />
       <div className={`hero-panel ${styles.hero} ${s.coverUrl ? styles.hasCover : ''}`}>
         {s.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
           <img src={s.coverUrl} alt='' className={styles.cover} />
         )}
-        <Link href={guest ? '/explore' : '/user/explore'} className={`plain ${styles.back}`}>
-          <span aria-hidden>‹</span> {t('backToExplore')}
-        </Link>
         <div className={`eyebrow ${styles.eyebrow}`}>
           <bdi>{l.sport(s.sport)}</bdi> · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
         </div>
@@ -213,28 +219,32 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
                 </>
               )}
               {s.type === 'GROUP' && !canMemberCancel(s.startsAt) && <div className={`dim ${styles.fine}`}>{t('cancelClosed')}</div>}
-              {cta(t('viewMine'), undefined, '/user/sessions/me')}
             </>
           )}
           {open && s.payBy && (
             <>
               <div className={`muted ${styles.note}`}>{t('payBy', { when: l.when(s.payBy) })}</div>
-              <MethodPicker methods={s.methods} value={chosen} onChange={setMethod} />
-              <MethodNote method={chosen} hold={false} />
-              {cta(t('book'), pay)}
+              {s.type === 'GROUP' && (
+                <button type='button' className={`linkbtn ${styles.cancel}`} disabled={busy} onClick={unbook}>
+                  {t('releaseSpot')}
+                </button>
+              )}
+              {cta(t('book'), () => start('pay'))}
             </>
           )}
           {open && !s.payBy && (
             <>
               <div className={`muted ${styles.note}`}>{l.spots(s)}</div>
               {!guest && full && <div className={`muted ${styles.note}`}>{t('full')}</div>}
-              {!guest && !full && <MethodPicker methods={s.methods} value={chosen} onChange={setMethod} />}
-              {s.price > 0 ? <MethodNote method={chosen} hold /> : <div className={`dim ${styles.fine}`}>{t('freeSession')}</div>}
+              {s.price === 0 && <div className={`dim ${styles.fine}`}>{t('freeSession')}</div>}
               {guest && cta(t('logInToBook'), undefined, `/login?callbackUrl=/user/sessions/${s.id}`)}
-              {!guest && !full && cta(t('book'), book)}
+              {!guest && !full && cta(t('book'), () => start('book'))}
             </>
           )}
           {error && <div className={onb.error}>{error}</div>}
+          {asking && (
+            <PaySheet methods={s.methods} price={l.price(s.price)} hold={asking === 'book'} busy={busy} onClose={() => setAsking(null)} onConfirm={confirm} />
+          )}
         </div>
       </div>
     </div>

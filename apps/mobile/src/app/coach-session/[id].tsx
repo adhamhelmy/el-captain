@@ -18,7 +18,6 @@ import { useSessionLabels } from '@/sessions/labels';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
-import { BackLink } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { LinkText } from '@/ui/LinkText';
@@ -84,15 +83,14 @@ export default function CoachSessionPage() {
 
   if (s === null) {
     return (
-      <Screen>
-        <BackLink label={t('back')} />
+      <Screen back>
         <Text variant="display">{te('generic')}</Text>
       </Screen>
     );
   }
   if (!s)
     return (
-      <Screen>
+      <Screen back>
         <DetailSkeleton />
       </Screen>
     );
@@ -127,8 +125,7 @@ export default function CoachSessionPage() {
   const fill = s.capacity ? Math.min(s.booked / s.capacity, 1) : 0;
 
   return (
-    <Screen fade>
-      <BackLink label={own ? t('backToMine') : t('back')} />
+    <Screen back fade>
       {s.coverUrl && <Image source={{ uri: s.coverUrl }} style={styles.cover} contentFit="cover" />}
 
       <View style={styles.tags}>

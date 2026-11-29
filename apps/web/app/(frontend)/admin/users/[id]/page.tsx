@@ -44,7 +44,7 @@ export default function AdminUserPage() {
 
   return (
     <div className={`page detail stack ${detail.page}`}>
-      <Back href='/admin/users'>{t('backUsers')}</Back>
+      <Back href='/admin/users' label={t('backUsers')} />
       <div className={detail.profile}>
         <Avatar initials={initialsOf(u.name)} size={80} />
         <div className={detail.profileText}>

@@ -10,11 +10,12 @@ import { Tag, typeTagKind } from '@/ui/Tag';
 import { Text } from '@/ui/Text';
 import { useSessionLabels } from './labels';
 
-/** The web's SessionCard: cover or navy banner with sport and type, then title, coach · place, start and price. */
-export function SessionCard({ s }: Readonly<{ s: Session }>) {
+/** The web's SessionCard: cover or navy banner with sport and type (or Booked), then title, coach · place, start and price. */
+export function SessionCard({ s, booked = false }: Readonly<{ s: Session; booked?: boolean }>) {
   const { colors } = useTheme();
   const l = useSessionLabels();
   const td = useTranslations('data');
+  const tst = useTranslations('status');
   return (
     <Pressable
       accessibilityRole="link"
@@ -31,7 +32,11 @@ export function SessionCard({ s }: Readonly<{ s: Session }>) {
         )}
         {/* The type tag sits top-end in a white pill so its colours stay readable on navy. */}
         <View style={[styles.tag, { backgroundColor: colors.surface }]}>
-          <Tag kind={typeTagKind(s.type)} label={td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')} />
+          {booked ? (
+            <Tag kind="solid" label={tst('booked')} />
+          ) : (
+            <Tag kind={typeTagKind(s.type)} label={td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')} />
+          )}
         </View>
         <Text variant="title" style={[styles.cat, { color: colors.onHero }]}>
           {l.sport(s.sport)}

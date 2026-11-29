@@ -9,7 +9,7 @@ import { Lightbox } from '@/components/Lightbox';
 import { MediaGallery } from '@/components/MediaGallery';
 import { useLanguageName } from '@/components/PersonalFields';
 import { PrivateRequestForm } from '@/components/PrivateRequestForm';
-import { Avatar, initialsOf } from '@/components/ui';
+import { Avatar, Back, initialsOf } from '@/components/ui';
 import { certificationFileUrl, getCoach } from '@/lib/client/coach-api';
 import { useSessionLabels } from '@/lib/client/session-labels';
 import { listSessions } from '@/lib/client/session-api';
@@ -105,14 +105,12 @@ export function CoachProfile({ id, area }: Readonly<{ id: string; area: '' | '/u
 
   return (
     <div className={`page detail ${styles.page} ${takesRequests ? styles.withBar : ''}`}>
+      <Back href={`${area}/explore`} label={t('backToExplore')} />
       <header className={`hero-panel ${styles.hero} ${c.coverUrl ? styles.hasCover : ''}`}>
         {c.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
           <img src={c.coverUrl} alt='' className={styles.coverImage} />
         )}
-        <Link href={`${area}/explore`} className={`plain ${styles.back}`}>
-          <span aria-hidden>‹</span> {t('backToExplore')}
-        </Link>
         <div className={styles.head}>
           <Avatar initials={initialsOf(c.name)} size={96} src={c.photoUrl} className={`navy ${styles.face}`} />
           <div className={styles.headText}>

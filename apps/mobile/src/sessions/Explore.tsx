@@ -1,6 +1,7 @@
 import { sportName } from "@el-captain/rules/coach-rules";
 import { Search } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import {
   Pressable,
   ScrollView,
@@ -112,6 +113,20 @@ export function Explore() {
   const [view, setView] = useState<ExploreView>("sessions");
   const showCoaches = !member || view === "coaches";
   const showSessions = !member || view === "sessions";
+  // A member sees which sessions they're already booked on; checked each time Explore comes back on screen.
+  const [booked, setBooked] = useState<ReadonlySet<string>>(new Set());
+  useFocusEffect(
+    useCallback(() => {
+      if (!member) return;
+      let stale = false;
+      void load<Session[]>(PATHS.myUpcoming)
+        .then((list) => !stale && setBooked(new Set(list.map((s) => s.id))))
+        .catch(() => {});
+      return () => {
+        stale = true;
+      };
+    }, [member]),
+  );
 
   useEffect(() => {
     load<Sport[]>(PATHS.sports)
@@ -279,7 +294,7 @@ export function Explore() {
           ) : (
             <FadeIn style={styles.list}>
               {sessions.map((s) => (
-                <SessionCard key={s.id} s={s} />
+                <SessionCard key={s.id} s={s} booked={member && booked.has(s.id)} />
               ))}
               {sessions.length === 0 && <Empty text={t("noSessions")} />}
             </FadeIn>

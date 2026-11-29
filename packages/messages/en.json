@@ -39,6 +39,7 @@
     }
   },
   "common": {
+    "back": "Back",
     "logIn": "Log in",
     "logOut": "Log out",
     "getStarted": "Get started",
@@ -236,6 +237,9 @@
     "paymentFailed": "Your payment didn’t go through. Your spot is held a little longer, so you can try again.",
     "paymentRefunded": "Your payment came through after the last spot was taken, so we refunded it in full.",
     "book": "Book",
+    "howToPay": "How do you want to pay?",
+    "continue": "Continue",
+    "releaseSpot": "Give up this spot",
     "payBy": "Pay by {when} to keep this spot.",
     "payWith": "Pay with",
     "method": {
@@ -454,6 +458,7 @@
     "upcoming": "Upcoming",
     "past": "Past",
     "cancelled": "Cancelled",
+    "booked": "Booked",
     "mine": "Yours",
     "incomplete": "Incomplete"
   },

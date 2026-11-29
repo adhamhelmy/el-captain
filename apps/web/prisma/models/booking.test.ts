@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({ booking: { findFirst: vi.fn(), updateMany: vi.fn(
 vi.mock('../client', () => ({ prisma: { ...db, $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)) } }));
 vi.mock('./payment', () => ({ cashBlocked: vi.fn(async () => false), confirmWithCash: vi.fn() }));
 
-import { bookSession, expireHolds, payHeldInCashAt, unbookSession } from './booking';
+import { bookSession, expireHolds, payHeldInCashAt, releaseHold, unbookSession } from './booking';
 import { cashBlocked, confirmWithCash } from './payment';
 
 const now = new Date('2026-10-20T10:00:00Z');
@@ -167,6 +167,22 @@ describe('unbookSession', () => {
     db.booking.findFirst.mockResolvedValue({ id: 'b1' });
     db.booking.updateMany.mockResolvedValue({ count: 0 });
     expect(await unbookSession('x1', 'u1')).toBeNull();
+  });
+});
+
+describe('releaseHold', () => {
+  it("cancels the member's unpaid hold on a group session", async () => {
+    db.booking.updateMany.mockResolvedValue({ count: 1 });
+    expect(await releaseHold('x1', 'u1')).toBe(true);
+    expect(db.booking.updateMany).toHaveBeenCalledWith({
+      where: { sessionId: 'x1', memberId: 'u1', status: 'PENDING_PAYMENT', session: { type: 'GROUP' } },
+      data: { status: 'CANCELLED', holdUntil: null, cancelledAt: expect.any(Date), cancelledBy: 'MEMBER' },
+    });
+  });
+
+  it('returns false when the member held nothing', async () => {
+    db.booking.updateMany.mockResolvedValue({ count: 0 });
+    expect(await releaseHold('x1', 'u1')).toBe(false);
   });
 });
 

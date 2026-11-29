@@ -51,8 +51,8 @@ export function barFor(pathname: string, home: string): { audience: Audience; ac
 
 /** My sessions opens on Upcoming, or on the tab named by `?tab=`. */
 export type SessionsTab = 'upcoming' | 'past' | 'requests' | 'coaches';
-const SESSIONS_TABS: readonly unknown[] = ['upcoming', 'past', 'requests', 'coaches'];
-export const sessionsTabOf = (tab: string | string[] | undefined): SessionsTab => (SESSIONS_TABS.includes(tab) ? (tab as SessionsTab) : 'upcoming');
+const SESSIONS_TABS: ReadonlySet<unknown> = new Set(['upcoming', 'past', 'requests', 'coaches']);
+export const sessionsTabOf = (tab: string | string[] | undefined): SessionsTab => (SESSIONS_TABS.has(tab) ? (tab as SessionsTab) : 'upcoming');
 
 /** The member dashboard's stat tiles, each opening the list it counts. `key` is the label in `userDashboard.stats.*`. */
 export const DASHBOARD_STATS = [

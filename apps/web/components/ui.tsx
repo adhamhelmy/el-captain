@@ -25,6 +25,7 @@ const TAG_VARIANT: Record<string, string> = {
   incomplete: 'past',
   past: 'past',
   mine: 'solid',
+  booked: 'solid',
 };
 
 /** Pill tag; `kind` is a session type or a status and picks the colour. */
@@ -201,14 +202,7 @@ export function Person({ initials, name, sub }: Readonly<{ initials: string; nam
   );
 }
 
-export function Back({ href, children }: Readonly<{ href: string; children: React.ReactNode }>) {
-  const t = useTranslations('ui');
-  return (
-    <Link href={href} className={`muted ${styles.back}`}>
-      <span aria-hidden>{t('backArrow')}</span> {children}
-    </Link>
-  );
-}
+export { Back } from './BackButton';
 
 export function SectionHead({ title, href, link }: Readonly<{ title: string; href?: string; link?: string }>) {
   return (

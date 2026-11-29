@@ -123,6 +123,15 @@ export function payHeldInCashAt(sessionId: string, memberId: string, now = new D
   });
 }
 
+/** The member gives up a group spot they're holding but haven't paid for. True when there was one. Nothing to refund. */
+export async function releaseHold(sessionId: string, memberId: string) {
+  const { count } = await prisma.booking.updateMany({
+    where: { sessionId, memberId, status: 'PENDING_PAYMENT', session: { type: 'GROUP' } },
+    data: { status: 'CANCELLED', holdUntil: null, cancelledAt: new Date(), cancelledBy: 'MEMBER' },
+  });
+  return count > 0;
+}
+
 /** The member cancels their own confirmed booking on a group session. Returns its id (for the refund), or null when there was none. */
 export async function unbookSession(sessionId: string, memberId: string) {
   const where = { sessionId, memberId, status: 'CONFIRMED' as const, session: { type: 'GROUP' as const } };

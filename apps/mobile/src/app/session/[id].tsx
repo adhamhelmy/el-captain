@@ -11,16 +11,14 @@ import { api, ApiError } from '@/api/client';
 import { DETAIL, PATHS } from '@/api/paths';
 import type { SessionDetail } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { useLocale } from '@/i18n/IntlProvider';
 import { openPage } from '@/nav/open';
 import { bookingState, paymentOutcome, type PaymentOutcome } from '@/sessions/booking';
 import { payInBrowser, sessionReturnUrl } from '@/sessions/checkout';
-import { MethodNote, MethodPicker } from '@/sessions/PaymentPanels';
+import { PaySheet } from '@/sessions/PaymentPanels';
 import { useSessionLabels } from '@/sessions/labels';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadowHero } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
-import { BackLink } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { HeroPanel } from '@/ui/Gradient';
@@ -59,17 +57,15 @@ export default function SessionPage() {
   }>();
   const t = useTranslations('session');
   const te = useTranslations('errors');
-  const td = useTranslations('data');
-  const tst = useTranslations('status');
   const l = useSessionLabels();
   const { colors } = useTheme();
-  const { isRTL } = useLocale();
   const { user, returnTo, setReturnTo } = useAuth();
   const [s, setS] = useState<SessionDetail | null | undefined>(() => peek<SessionDetail>(DETAIL.session(id)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(() => paymentOutcome(payment));
-  const [method, setMethod] = useState<PaymentMethod>('card');
+  // Which pay sheet is open: for a new booking, or for paying a spot already held.
+  const [asking, setAsking] = useState<'book' | 'pay' | null>(null);
   const path = `/session/${id}`;
 
   // Back on screen after logging in to book: the detour is done. Only while focused, so a copy that isn't
@@ -93,15 +89,14 @@ export default function SessionPage() {
 
   if (s === null) {
     return (
-      <Screen>
-        <BackLink label={t('backToExplore')} />
+      <Screen back>
         <Text variant="display">{te('generic')}</Text>
       </Screen>
     );
   }
   if (!s)
     return (
-      <Screen>
+      <Screen back>
         <DetailSkeleton />
       </Screen>
     );
@@ -110,7 +105,6 @@ export default function SessionPage() {
   const cancelBy = new Date(new Date(s.startsAt).getTime() - CANCEL_CUTOFF_MS);
   // An older server sends no methods: card is all it takes.
   const methods: PaymentMethod[] = s.methods ?? (s.price > 0 ? ['card'] : []);
-  const chosen = methods.includes(method) ? method : (methods[0] ?? 'card');
 
   /** Runs one booking action and shows its error, if any. */
   async function run(action: () => Promise<void>) {
@@ -134,25 +128,40 @@ export default function SessionPage() {
     setS(await load<SessionDetail>(DETAIL.session(id)));
   }
 
-  const act = (action: 'book' | 'unbook') =>
+  const act = (action: 'book' | 'unbook', method: PaymentMethod = 'card') =>
     run(async () => {
       const next = await api<SessionDetail>(`/api/sessions/${id}/${action}`, {
         method: 'POST',
-        json: action === 'book' ? { method: chosen, returnUrl: sessionReturnUrl(id) } : {},
+        json: action === 'book' ? { method, returnUrl: sessionReturnUrl(id) } : {},
       });
       setS(next);
       // The next visit opens on the booking as it is now, not as it was before this tap.
       remember(DETAIL.session(id), next);
       if (next.checkoutUrl) await checkout(next.checkoutUrl);
-      else if (action === 'book') await reload();
+      else await reload();
     });
 
-  const pay = () =>
+  const pay = (method: PaymentMethod) =>
     run(async () => {
-      const r = await api<{ checkoutUrl?: string }>(`/api/sessions/${id}/pay`, { method: 'POST', json: { method: chosen, returnUrl: sessionReturnUrl(id) } });
+      const r = await api<{ checkoutUrl?: string }>(`/api/sessions/${id}/pay`, {
+        method: 'POST',
+        json: { method, returnUrl: sessionReturnUrl(id) },
+      });
       if (r.checkoutUrl) await checkout(r.checkoutUrl);
       else await reload();
     });
+
+  // With a choice to make, Book opens the pay sheet first; with only one way (or nothing to pay) it goes straight on.
+  const send = (kind: 'book' | 'pay', method: PaymentMethod) => (kind === 'book' ? act('book', method) : pay(method));
+  const start = (kind: 'book' | 'pay') => {
+    if (s.price > 0 && methods.length > 1) setAsking(kind);
+    else void send(kind, methods[0] ?? 'card');
+  };
+  const confirm = (method: PaymentMethod) => {
+    const kind = asking!;
+    setAsking(null);
+    void send(kind, method);
+  };
 
   /** Pays in the in-app browser, then shows the session as it is now: closing the browser early may still have paid. */
   async function checkout(url: string) {
@@ -173,18 +182,11 @@ export default function SessionPage() {
     ...(s.level ? [[Gauge, l.level(s.level)] as [typeof Clock, string]] : []),
     [MapPin, s.venue.name],
   ];
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
-
-  // The price bar's button: the next step for this member, or nothing on a past, cancelled or full session.
+  // The price bar's button: the next step for this member. No bar once booked, or on a past, cancelled or full session.
   let action: { label: string; onPress: () => void } | null = null;
-  if (state.startsWith('booked'))
-    action = {
-      label: t('viewMine'),
-      onPress: () => router.push('/user/sessions'),
-    };
-  else if (state === 'pay') action = { label: t('book'), onPress: pay };
+  if (state === 'pay') action = { label: t('book'), onPress: () => start('pay') };
   else if (state === 'logIn') action = { label: t('logInToBook'), onPress: logInToBook };
-  else if (state === 'reserve') action = { label: t('book'), onPress: () => act('book') };
+  else if (state === 'reserve') action = { label: t('book'), onPress: () => start('book') };
   const footer = action && (
     <View style={styles.footer}>
       <View style={styles.grow}>
@@ -199,40 +201,9 @@ export default function SessionPage() {
     </View>
   );
 
-  const hero = (
-    <>
-      <Pressable accessibilityRole="link" onPress={back} style={styles.back}>
-        <Text weight="bold" style={{ color: colors.onHero }}>
-          {isRTL ? '›' : '‹'} {t('backToExplore')}
-        </Text>
-      </Pressable>
-      <Text variant="eyebrow" style={{ color: colors.accent }}>
-        {l.sport(s.sport)} · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
-      </Text>
-      <Text variant="display" style={[styles.title, { color: colors.onHero }]}>
-        {l.title(s)}
-      </Text>
-      <Text style={{ color: colors.onHero2 }}>{l.when(s.startsAt)}</Text>
-      {(state === 'past' || state === 'cancelled') && (
-        <View style={styles.row}>
-          <Tag kind={state === 'cancelled' ? 'warn' : 'past'} label={tst(state)} />
-        </View>
-      )}
-    </>
-  );
-
   return (
-    <Screen fade footer={footer}>
-      {s.coverUrl ? (
-        <View style={[styles.hero, styles.clip, shadowHero, { backgroundColor: colors.navy }]}>
-          <Image source={{ uri: s.coverUrl }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit="cover" />
-          {hero}
-        </View>
-      ) : (
-        <View style={[styles.clip, shadowHero]}>
-          <HeroPanel style={styles.hero}>{hero}</HeroPanel>
-        </View>
-      )}
+    <Screen back fade footer={footer}>
+      <SessionHero s={s} state={state} />
 
       {(outcome || error || state !== 'logIn') && (
         <Card style={styles.box}>
@@ -258,7 +229,9 @@ export default function SessionPage() {
                 {t('booked')}
               </Text>
               {user && <Text variant="label">{t('confirmation', { email: isolate(user.email) })}</Text>}
-              {s.payment?.method === 'cash' && s.payment.status === 'PENDING' && <Text muted>{t('cashDue', { price: l.price(s.payment.amount) })}</Text>}
+              {s.payment?.method === 'cash' && s.payment.status === 'PENDING' && (
+                <Text muted>{t('cashDue', { price: l.price(s.payment.amount) })}</Text>
+              )}
               {state === 'bookedPrivate' && <Text variant="label">{t('privateCancel')}</Text>}
               {state === 'bookedCanCancel' && (
                 <>
@@ -272,16 +245,14 @@ export default function SessionPage() {
           {state === 'pay' && (
             <>
               <Text muted>{t('payBy', { when: l.when(s.payBy!) })}</Text>
-              <MethodPicker methods={methods} value={chosen} onChange={setMethod} />
-              <MethodNote method={chosen} hold={false} />
+              {s.type === 'GROUP' && <LinkText label={t('releaseSpot')} onPress={() => !busy && act('unbook')} />}
             </>
           )}
           {(state === 'notMember' || state === 'full' || state === 'reserve') && (
             <>
               <Text muted>{l.spots(s)}</Text>
               {state === 'full' && <Text muted>{t('full')}</Text>}
-              {state === 'reserve' && <MethodPicker methods={methods} value={chosen} onChange={setMethod} />}
-              {s.price > 0 ? <MethodNote method={chosen} hold /> : <Text variant="label">{t('freeSession')}</Text>}
+              {s.price === 0 && <Text variant="label">{t('freeSession')}</Text>}
             </>
           )}
           {error && <Text style={{ color: colors.warn }}>{error}</Text>}
@@ -324,7 +295,53 @@ export default function SessionPage() {
         </Text>
         {s.venue.mapUrl && <LinkText label={t('map')} onPress={() => Linking.openURL(s.venue.mapUrl!)} />}
       </Card>
+      <PaySheet
+        // Opened fresh each time, so it starts on the first method again.
+        key={asking ?? 'closed'}
+        visible={!!asking}
+        methods={methods}
+        price={l.price(s.price)}
+        hold={asking === 'book'}
+        onClose={() => setAsking(null)}
+        onConfirm={confirm}
+      />
     </Screen>
+  );
+}
+
+/** The navy panel on top: back, sport and type, title, start and, once it's over, how it ended. */
+function SessionHero({ s, state }: Readonly<{ s: SessionDetail; state: ReturnType<typeof bookingState> }>) {
+  const td = useTranslations('data');
+  const tst = useTranslations('status');
+  const l = useSessionLabels();
+  const { colors } = useTheme();
+  const hero = (
+    <>
+      <Text variant="eyebrow" style={{ color: colors.accent }}>
+        {l.sport(s.sport)} · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
+      </Text>
+      <Text variant="display" style={[styles.title, { color: colors.onHero }]}>
+        {l.title(s)}
+      </Text>
+      <Text style={{ color: colors.onHero2 }}>{l.when(s.startsAt)}</Text>
+      {(state === 'past' || state === 'cancelled') && (
+        <View style={styles.row}>
+          <Tag kind={state === 'cancelled' ? 'warn' : 'past'} label={tst(state)} />
+        </View>
+      )}
+    </>
+  );
+  if (s.coverUrl)
+    return (
+      <View style={[styles.hero, styles.clip, shadowHero, { backgroundColor: colors.navy }]}>
+        <Image source={{ uri: s.coverUrl }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit="cover" />
+        {hero}
+      </View>
+    );
+  return (
+    <View style={[styles.clip, shadowHero]}>
+      <HeroPanel style={styles.hero}>{hero}</HeroPanel>
+    </View>
   );
 }
 
@@ -335,17 +352,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: 18,
     minHeight: 185,
+    justifyContent: 'flex-end',
     gap: 6,
   },
   coverImage: { opacity: 0.45 },
-  back: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    marginBottom: 12,
-  },
   title: { fontSize: 26, lineHeight: 30 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   box: { gap: 10 },

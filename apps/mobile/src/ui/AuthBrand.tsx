@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -5,6 +6,16 @@ import { radius, shadowHero } from '@/theme/tokens';
 import { HeroPanel } from './Gradient';
 import { Logo } from './Logo';
 import { Text } from './Text';
+
+/** The headline's accent word, in the given colour. */
+const accentIn = (color: string) =>
+  function Accent(chunks: ReactNode) {
+    return (
+      <Text variant="display" style={[styles.title, { color }]}>
+        {chunks}
+      </Text>
+    );
+  };
 
 /** The web's auth brand panel on a phone: navy gradient, white logo, headline with its accent word in lime. */
 export function AuthBrand({ coach }: Readonly<{ coach?: boolean }>) {
@@ -18,7 +29,7 @@ export function AuthBrand({ coach }: Readonly<{ coach?: boolean }>) {
         <Text variant="display" style={[styles.title, { color: colors.onHero }]}>
           {t.rich(coach ? 'coachTitle' : 'title', {
             br: () => '\n',
-            accent: (chunks) => <Text variant="display" style={[styles.title, { color: colors.accent }]}>{chunks}</Text>,
+            accent: accentIn(colors.accent),
           })}
         </Text>
         <Text style={{ color: colors.onHero2 }}>{coach ? th('coachText') : t('tagline')}</Text>

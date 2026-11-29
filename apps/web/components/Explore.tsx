@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { SessionCard } from '@/components/sessions';
-import { Chips, SectionHead } from '@/components/ui';
+import { Chips, SectionHead, Tag } from '@/components/ui';
 import { listCoaches, searchSports } from '@/lib/client/coach-api';
-import { listSessions } from '@/lib/client/session-api';
+import { listSessions, mySessions } from '@/lib/client/session-api';
 import type { PublicCoachDTO, SessionDTO, SportDTO } from '@/lib/server/dto';
 import { sportName } from '@/lib/shared/coach-rules';
 import { exploreViewHref, exploreViewOf, type ExploreView } from '@/lib/shared/member-nav';
@@ -35,6 +35,16 @@ function Search({ area }: Readonly<{ area: Area }>) {
   const [coaches, setCoaches] = useState<PublicCoachDTO[] | null>(null);
   const [sessions, setSessions] = useState<SessionDTO[] | null>(null);
   const [allCoaches, setAllCoaches] = useState(false);
+  const [booked, setBooked] = useState<ReadonlySet<string>>(new Set());
+  const tst = useTranslations('status');
+
+  // A member sees which sessions they're already booked on.
+  useEffect(() => {
+    if (area !== '/user') return;
+    mySessions('upcoming')
+      .then((r) => r.ok && setBooked(new Set(r.data.map((s) => s.id))))
+      .catch(() => setBooked(new Set()));
+  }, [area]);
 
   useEffect(() => {
     searchSports('')
@@ -133,7 +143,12 @@ function Search({ area }: Readonly<{ area: Area }>) {
         <SectionHead title={t('sessions')} />
         <div className='grid-cards'>
           {sessions?.map((s) => (
-            <SessionCard key={s.id} s={s} href={`${area}/sessions/${s.id}`} />
+            <SessionCard
+              key={s.id}
+              s={s}
+              href={`${area}/sessions/${s.id}`}
+              badge={booked.has(s.id) ? <Tag kind='booked'>{tst('booked')}</Tag> : undefined}
+            />
           ))}
         </div>
         {sessions?.length === 0 && <div className={`empty ${styles.empty}`}>{t('noSessions')}</div>}

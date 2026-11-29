@@ -29,7 +29,12 @@
 .personAvatar { font-size: 12px; }
 .personName { display: block; font-weight: 700; }
 
-.back { font-size: 14px; }
+.back {
+  align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); box-shadow: var(--shadow);
+}
+.back:hover { border-color: var(--hover-border); color: var(--text); }
+:dir(rtl) .backIcon { transform: scaleX(-1); }
 
 .sectionHead { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
 .sectionLink { font-size: 14px; font-weight: 600; }

@@ -48,7 +48,7 @@ export default function AdminSessionPage() {
 
   return (
     <div className={`page detail stack ${detail.page} ${styles.page}`}>
-      <Back href='/admin/sessions'>{t('backSessions')}</Back>
+      <Back href='/admin/sessions' label={t('backSessions')} />
       <div className={`hero between ${detail.hero}`}>
         <div>
           <div className={detail.tags}>
