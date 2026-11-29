@@ -5,20 +5,20 @@
 
 /* Square tiles. Labels sit on the media, so they stay light in both themes. */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(100px, 22vw, 150px), 1fr)); gap: 10px; }
-.tile { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border); background: var(--stripes); padding: 0; overflow: hidden; cursor: pointer; }
+.tile { position: relative; aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--border); background: var(--stripes); padding: 0; overflow: hidden; cursor: pointer; }
 .tile:hover { border-color: var(--hover-border); }
 .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
 .play {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%;
-  background: rgba(14, 18, 0, 0.7);
+  background: var(--media-scrim);
 }
 .play::after {
   content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-35%, -50%);
   border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 13px solid var(--accent);
 }
 .tileSport, .tileDur {
-  position: absolute; bottom: 8px; font-size: 11px; font-weight: 600; color: #f4f5f0; padding: 2px 7px; border-radius: 100px;
-  background: rgba(14, 18, 0, 0.6); max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: absolute; bottom: 8px; font-size: 11px; font-weight: 600; color: var(--on-media); padding: 2px 7px; border-radius: 100px;
+  background: var(--media-scrim); max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .tileSport { inset-inline-start: 8px; }
 .tileDur { inset-inline-end: 8px; }

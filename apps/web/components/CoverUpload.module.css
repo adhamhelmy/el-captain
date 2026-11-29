@@ -1,6 +1,6 @@
 /* Shares the overlay and badge with PhotoUpload; only the shape differs. */
 .cover {
-  display: block; width: 100%; height: clamp(110px, 16vw, 160px); border-radius: 14px; border: 1px solid var(--border);
+  display: block; width: 100%; height: clamp(110px, 16vw, 160px); border-radius: 18px; border: 1px solid var(--border);
   background: var(--stripes-hero); overflow: hidden;
 }
 .image { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { signOut } from 'next-auth/react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { LocaleSetting } from '@/components/LocaleToggle';
 import { PasswordSetting } from '@/components/PasswordSetting';
 import { birthDateInvalid, PersonalFields } from '@/components/PersonalFields';
-import { ThemeSetting } from '@/components/ThemeToggle';
 import { Avatar, Field, initialsOf } from '@/components/ui';
 import { searchSports } from '@/lib/client/coach-api';
 import { getMe, saveMe } from '@/lib/client/member-api';
@@ -21,6 +21,7 @@ const formOf = (m: MemberDTO) => ({ name: m.name, phone: m.phone ?? '', birthDat
 export default function UserProfilePage() {
   const t = useTranslations('profile');
   const tc = useTranslations('common');
+  const tn = useTranslations('nav');
   const te = useTranslations('errors');
   const f = useFormatter();
   const locale = useLocale();
@@ -148,10 +149,15 @@ export default function UserProfilePage() {
       </div>
       <div className={`card stack ${profile.card}`}>
         <div className='h3'>{t('settings')}</div>
-        <ThemeSetting />
         <LocaleSetting />
         <PasswordSetting />
       </div>
+      {/* Phones: Log out, which the sidebar has on wider screens. */}
+      <nav className={`card ${styles.links}`} aria-label={tn('profile')}>
+        <button type='button' className={`${styles.link} ${styles.logout}`} onClick={() => signOut({ callbackUrl: '/login' })}>
+          {tc('logOut')}
+        </button>
+      </nav>
       <div className={profile.actions}>
         <button type='button' className={`btn ${profile.save}`} disabled={busy} onClick={save}>
           {tc('save')}

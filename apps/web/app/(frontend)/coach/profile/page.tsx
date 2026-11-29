@@ -13,7 +13,6 @@ import { birthDateInvalid, LanguagePicker, PersonalFields } from '@/components/P
 import { PhotoUpload } from '@/components/PhotoUpload';
 import { privateBody, privateDraftOf, privateDraftOk, PrivateSessionSettings, type PrivateDraft } from '@/components/PrivateSessionSettings';
 import { SportPicker } from '@/components/SportPicker';
-import { ThemeChoiceControl } from '@/components/ThemeToggle';
 import { Field } from '@/components/ui';
 import { getOnboarding, saveProfile, type Certification, type Media } from '@/lib/client/coach-api';
 import { listVenues } from '@/lib/client/session-api';
@@ -286,10 +285,6 @@ export default function CoachProfilePage() {
               <input className='input' dir='ltr' value={email} disabled />
             </Field>
             <PasswordSetting />
-            <div className={styles.settingRow}>
-              <span className={styles.settingLabel}>{t('theme')}</span>
-              <ThemeChoiceControl />
-            </div>
             <div className={styles.settingRow}>
               <span className={styles.settingLabel}>{t('language')}</span>
               <LocaleChoiceControl />

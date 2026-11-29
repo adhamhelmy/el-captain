@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { PhaseTag, SessionCover, TypeTag } from '@/components/sessions';
-import { Avatar, Back, initialsOf } from '@/components/ui';
+import { Clock, Gauge, MapPin } from 'lucide-react';
+import { PhaseTag } from '@/components/sessions';
+import { Avatar, initialsOf } from '@/components/ui';
 import { isolate } from '@/i18n/locale';
 import { bookSession, getSession, paySession, unbookSession } from '@/lib/client/session-api';
 import { useSessionLabels } from '@/lib/client/session-labels';
@@ -22,6 +23,7 @@ const PAYMENT_NOTICES = { paid: 'paymentPaid', pending: 'paymentPending', failed
 export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
   const t = useTranslations('session');
   const te = useTranslations('errors');
+  const td = useTranslations('data');
   const l = useSessionLabels();
   const { id } = useParams<{ id: string }>();
   const paymentNotice = PAYMENT_NOTICES[useSearchParams().get('payment') as keyof typeof PAYMENT_NOTICES];
@@ -63,39 +65,83 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
     setError(te(BOOK_ERRORS.find((c) => c === r.code) ?? 'generic'));
   }
 
+  const cta = (label: string, onClick?: () => void, href?: string) => (
+    <div className={styles.cta}>
+      <div className={styles.ctaText}>
+        <div className={styles.ctaLabel}>{t('priceLabel')}</div>
+        <div className={`display ${styles.price}`}>{l.price(s.price)}</div>
+      </div>
+      {href ? (
+        <Link href={href} className={`btn plain ${styles.book}`}>
+          {label}
+        </Link>
+      ) : (
+        <button type='button' className={`btn ${styles.book}`} disabled={busy} onClick={onClick}>
+          {label}
+        </button>
+      )}
+    </div>
+  );
+  const open = phase === 'upcoming' && !s.bookedByMe;
+
   return (
-    <div className={`page detail ${styles.page}`}>
-      <Back href={guest ? '/explore' : '/user/explore'}>{t('backToExplore')}</Back>
-      <SessionCover url={s.coverUrl} />
-      <div className={`hero ${styles.hero}`}>
-        <div className='chips'>
-          <TypeTag type={s.type} />
-          {phase !== 'upcoming' && <PhaseTag s={s} />}
+    <div className={`page detail ${styles.page} ${phase === 'upcoming' ? styles.withBar : ''}`}>
+      <div className={`hero-panel ${styles.hero} ${s.coverUrl ? styles.hasCover : ''}`}>
+        {s.coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- a Blob image
+          <img src={s.coverUrl} alt='' className={styles.cover} />
+        )}
+        <Link href={guest ? '/explore' : '/user/explore'} className={`plain ${styles.back}`}>
+          <span aria-hidden>‹</span> {t('backToExplore')}
+        </Link>
+        <div className={`eyebrow ${styles.eyebrow}`}>
+          <bdi>{l.sport(s.sport)}</bdi> · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
         </div>
-        <div className={`display ${styles.title}`} dir='auto'>
+        <h1 className={`display ${styles.title}`} dir='auto'>
           {l.title(s)}
-        </div>
-        <div className={`muted ${styles.when}`}>{l.when(s.startsAt)}</div>
+        </h1>
+        <div className={styles.when}>{l.when(s.startsAt)}</div>
+        {phase !== 'upcoming' && (
+          <div className={styles.phase}>
+            <PhaseTag s={s} />
+          </div>
+        )}
       </div>
       <div className={`grid-2 ${styles.columns}`}>
         <div className={`stack ${styles.main}`}>
-          <div className='chips'>
-            {[s.level && l.level(s.level), l.minutes(s.durationMin), l.sport(s.sport)].filter(Boolean).map((label) => (
-              <span key={label} className='pill'>
-                {label}
-              </span>
-            ))}
-          </div>
-          {s.description && (
-            <div>
-              <div className={`h3 ${styles.heading}`}>{t('whatToExpect')}</div>
-              <div className={`muted ${styles.description}`} dir='auto'>
+          <section className={styles.box}>
+            <h2 className={`display ${styles.heading}`}>{t('details')}</h2>
+            {s.description && (
+              <p className={`muted ${styles.description}`} dir='auto'>
                 {s.description}
-              </div>
+              </p>
+            )}
+            <div className={styles.chips}>
+              <span className={styles.chip}>
+                <Clock size={14} aria-hidden /> {l.minutes(s.durationMin)}
+              </span>
+              {s.level && (
+                <span className={styles.chip}>
+                  <Gauge size={14} aria-hidden /> {l.level(s.level)}
+                </span>
+              )}
+              <span className={styles.chip}>
+                <MapPin size={14} aria-hidden /> <bdi>{s.venue.name}</bdi>
+              </span>
             </div>
-          )}
-          <div>
-            <div className={`h3 ${styles.heading}`}>{t('where')}</div>
+          </section>
+          <section className={styles.box}>
+            <h2 className={`display ${styles.heading}`}>{t('coach')}</h2>
+            <Link href={`${guest ? '' : '/user'}/coaches/${s.coach.id}`} className={`plain ${styles.coach}`}>
+              <Avatar initials={initialsOf(s.coach.name)} size={48} src={s.coach.photoUrl} />
+              <div dir='auto' className={styles.coachName}>
+                {s.coach.name}
+              </div>
+              <span className={styles.profileLink}>{t('profileLink')}</span>
+            </Link>
+          </section>
+          <section className={styles.box}>
+            <h2 className={`display ${styles.heading}`}>{t('where')}</h2>
             <div dir='auto' className={styles.coachName}>
               {s.venue.name}
             </div>
@@ -107,19 +153,9 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
                 {t('map')}
               </a>
             )}
-          </div>
-          <Link href={`${guest ? '' : '/user'}/coaches/${s.coach.id}`} className={`row hover ${styles.coach}`}>
-            <Avatar initials={initialsOf(s.coach.name)} size={48} src={s.coach.photoUrl} />
-            <div className={styles.coachText}>
-              <div className={`muted ${styles.small}`}>{t('coach')}</div>
-              <div dir='auto' className={styles.coachName}>
-                {s.coach.name}
-              </div>
-            </div>
-            <span className={styles.profileLink}>{t('profileLink')}</span>
-          </Link>
+          </section>
         </div>
-        <div className={`card stack ${styles.panel}`}>
+        <div className={`${styles.box} ${styles.panel}`}>
           {paymentNotice && (
             <output className={`${styles.notice} ${paymentNotice === 'paymentFailed' ? styles.noticeWarn : ''}`}>
               {t(paymentNotice)}
@@ -145,9 +181,6 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
                   {email && <div className={`muted ${styles.small}`}>{t('confirmation', { email: isolate(email) })}</div>}
                 </div>
               </div>
-              <Link href='/user/sessions/me' className={`btn-ghost plain ${styles.viewMine}`}>
-                {t('viewMine')}
-              </Link>
               {s.type === 'PRIVATE' && <div className={`dim ${styles.fine}`}>{t('privateCancel')}</div>}
               {s.type === 'GROUP' && canMemberCancel(s.startsAt) && (
                 <>
@@ -158,37 +191,22 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
                 </>
               )}
               {s.type === 'GROUP' && !canMemberCancel(s.startsAt) && <div className={`dim ${styles.fine}`}>{t('cancelClosed')}</div>}
+              {cta(t('viewMine'), undefined, '/user/sessions/me')}
             </>
           )}
-          {phase === 'upcoming' && !s.bookedByMe && s.payBy && (
+          {open && s.payBy && (
             <>
-              <div className={styles.priceRow}>
-                <span className={`muted ${styles.note}`}>{t('payBy', { when: l.when(s.payBy) })}</span>
-                <span className={`display ${styles.price}`}>{l.price(s.price)}</span>
-              </div>
-              <button type='button' className={`btn block ${styles.book}`} disabled={busy} onClick={pay}>
-                {t('payNow')}
-              </button>
+              <div className={`muted ${styles.note}`}>{t('payBy', { when: l.when(s.payBy) })}</div>
+              {cta(t('payNow'), pay)}
             </>
           )}
-          {phase === 'upcoming' && !s.bookedByMe && !s.payBy && (
+          {open && !s.payBy && (
             <>
-              <div className={styles.priceRow}>
-                <span className={`muted ${styles.note}`}>{l.spots(s)}</span>
-                <span className={`display ${styles.price}`}>{l.price(s.price)}</span>
-              </div>
-              {guest && (
-                <Link href={`/login?callbackUrl=/user/sessions/${s.id}`} className={`btn block ${styles.book}`}>
-                  {t('logInToBook')}
-                </Link>
-              )}
+              <div className={`muted ${styles.note}`}>{l.spots(s)}</div>
               {!guest && full && <div className={`muted ${styles.note}`}>{t('full')}</div>}
-              {!guest && !full && (
-                <button type='button' className={`btn block ${styles.book}`} disabled={busy} onClick={() => act(bookSession)}>
-                  {t('reserve')}
-                </button>
-              )}
               <div className={`dim ${styles.fine}`}>{t(s.price > 0 ? 'payByCard' : 'freeSession')}</div>
+              {guest && cta(t('logInToBook'), undefined, `/login?callbackUrl=/user/sessions/${s.id}`)}
+              {!guest && !full && cta(t('reserve'), () => act(bookSession))}
             </>
           )}
           {error && <div className={onb.error}>{error}</div>}

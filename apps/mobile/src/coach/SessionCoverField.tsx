@@ -111,5 +111,5 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', paddingHorizontal: 24 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: 88, height: 88, borderRadius: 8, borderWidth: 2, overflow: 'hidden' },
+  tile: { width: 88, height: 88, borderRadius: 12, borderWidth: 2, overflow: 'hidden' },
 });

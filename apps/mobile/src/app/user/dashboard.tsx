@@ -1,20 +1,20 @@
-import { router, useFocusEffect } from 'expo-router';
-import { CalendarCheck } from 'lucide-react-native';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { load, peek } from '@/api/cache';
 import { PATHS } from '@/api/paths';
 import type { Member, MemberCoach, Session } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { openPage } from '@/nav/open';
+import { DASHBOARD_STATS } from '@/nav/tabs';
 import { useSessionLabels } from '@/sessions/labels';
 import { pickedForYou } from '@/sessions/picked';
 import { SessionCard } from '@/sessions/SessionCard';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
-import { Button } from '@/ui/Button';
+import { radius, shadowHero } from '@/theme/tokens';
 import { Empty } from '@/ui/Empty';
+import { HeroPanel } from '@/ui/Gradient';
 import { Screen } from '@/ui/Screen';
 import { SectionHead } from '@/ui/SectionHead';
 import { Bone, CardSkeleton, FadeIn, Loading, StatsSkeleton } from '@/ui/Skeleton';
@@ -35,7 +35,6 @@ function cachedPicks() {
 /** The web's /user/dashboard. Reloads whenever the tab comes back into view, so a booking made elsewhere shows. */
 export default function Dashboard() {
   const t = useTranslations('userDashboard');
-  const tn = useTranslations('nav');
   const l = useSessionLabels();
   const { colors } = useTheme();
   const { user } = useAuth();
@@ -66,26 +65,27 @@ export default function Dashboard() {
   return (
     <Screen>
       <Text variant="label">{t('welcome')}</Text>
-      <Text variant="display">{t('title', { name: isolate((user?.name ?? '').split(' ')[0].toUpperCase()) })}</Text>
-      {upcoming === null && <Bone height={150} round={radius.card + 4} />}
+      <Text variant="display">{t('title', { name: isolate((user?.name ?? '').split(' ')[0]) })}</Text>
+      {upcoming === null && <Bone height={150} round={radius.hero} />}
       {next && (
         <FadeIn>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => openPage(`/session/${next.id}`)}
-            style={[styles.next, { backgroundColor: colors.accent }]}>
-            <Text variant="eyebrow" style={{ color: colors.onAccent }}>
-              {t('nextSession')}
-            </Text>
-            <Text variant="display" style={[styles.nextTitle, { color: colors.onAccent }]}>
-              {l.title(next)}
-            </Text>
-            <Text style={{ color: colors.onAccent }}>
-              {next.coach.name} · {l.when(next.startsAt)}
-            </Text>
-            <Text variant="label" style={{ color: colors.onAccent }}>
-              {t('viewDetails')}
-            </Text>
+          <Pressable accessibilityRole="link" onPress={() => openPage(`/session/${next.id}`)} style={[styles.nextShadow, shadowHero]}>
+            <HeroPanel style={styles.next}>
+              <Text variant="eyebrow" style={{ color: colors.accent }}>
+                {t('nextSession')}
+              </Text>
+              <Text variant="display" style={[styles.nextTitle, { color: colors.onHero }]}>
+                {l.title(next)}
+              </Text>
+              <Text style={{ color: colors.onHero2 }}>
+                {next.coach.name} · {l.when(next.startsAt)}
+              </Text>
+              <View style={[styles.viewDetails, { backgroundColor: colors.accent }]}>
+                <Text weight="extrabold" style={[styles.viewDetailsText, { color: colors.onAccent }]}>
+                  {t('viewDetails')}
+                </Text>
+              </View>
+            </HeroPanel>
           </Pressable>
         </FadeIn>
       )}
@@ -94,19 +94,15 @@ export default function Dashboard() {
       ) : (
         <FadeIn>
           <Stats
-            items={[
-              [upcoming.length, t('stats.upcoming')],
-              [completed, t('stats.completed')],
-              [coaches, t('stats.coaches')],
-            ]}
+            oneLineLabels
+            items={DASHBOARD_STATS.map(({ key }) => [{ upcoming: upcoming.length, completed, coaches }[key], t(`stats.${key}`)])}
+            links={DASHBOARD_STATS.map(({ href }) => () => router.navigate(href as Href))}
           />
         </FadeIn>
       )}
-      {/* Members have no My sessions tab, so this is the way to every booking, past ones and requests too. */}
-      <Button label={tn('mySessions')} icon={CalendarCheck} variant="secondary" onPress={() => router.push('/user/sessions')} />
       {upcoming && (upcoming.length === 0 || later.length > 0) && (
         <>
-          <SectionHead title={t('comingUp')} />
+          <SectionHead title={t('comingUp')} link={t('mySessions')} onPress={() => router.navigate('/user/sessions')} />
           <FadeIn>
             {later.slice(0, MORE_SHOWN).map((s) => (
               <SessionCard key={s.id} s={s} />
@@ -133,6 +129,9 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  next: { borderRadius: radius.card + 4, padding: 20, gap: 6 },
-  nextTitle: { fontSize: 36, lineHeight: 38 },
+  nextShadow: { borderRadius: radius.hero },
+  next: { borderRadius: radius.hero, padding: 22, gap: 6 },
+  nextTitle: { fontSize: 24, lineHeight: 28 },
+  viewDetails: { alignSelf: 'flex-start', borderRadius: 100, paddingHorizontal: 18, paddingVertical: 10, marginTop: 10 },
+  viewDetailsText: { fontSize: 14, lineHeight: 18 },
 });

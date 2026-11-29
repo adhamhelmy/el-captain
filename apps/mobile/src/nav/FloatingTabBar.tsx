@@ -7,22 +7,23 @@ import { useTranslations } from 'use-intl';
 import { useAuth } from '@/auth/AuthProvider';
 import { homeFor } from '@/auth/home';
 import { useTheme } from '@/theme/ThemeProvider';
+import { shadowUp } from '@/theme/tokens';
 import { barFor, TABS, type Tab } from './tabs';
 
-/** Space the floating bar takes from the bottom of the screen; screens pad their content by this much. */
-export const TAB_BAR_HEIGHT = 62;
-export const TAB_BAR_GAP = 12;
+/** Height of the bar above the bottom safe-area inset; screens pad their content by this plus a gap. */
+export const TAB_BAR_HEIGHT = 58;
+export const TAB_BAR_GAP = 8;
 
 /** The tab navigator's bar. */
 export function FloatingTabBar({ state, emitter, navigateToTab, tabs }: BottomTabBarProps & { tabs: Tab[] }) {
-  const active = state.routes[state.index]?.name ?? null;
+  const current = state.routes[state.index]?.name ?? null;
   const select = (name: string) => {
     const route = state.routes.find((r) => r.name === name);
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-    if (name !== active && !event.defaultPrevented) navigateToTab(route.key);
+    if (name !== current && !event.defaultPrevented) navigateToTab(route.key);
   };
-  return <TabBarView tabs={tabs} active={active} onSelect={select} />;
+  return <TabBarView tabs={tabs} active={current} onSelect={select} />;
 }
 
 /** The same bar on a page outside the tab groups (a session, a coach): tapping a tab goes back to that tab. */
@@ -47,7 +48,7 @@ function useKeyboardShown() {
 }
 
 /**
- * Full-width floating pill with icons only. The active tab sits in a faint accent circle.
+ * White bar pinned to the bottom, with equal icon-only tabs (each named for screen readers). The active icon sits in a lime pill.
  * Row order follows the layout direction, so it mirrors in Arabic.
  */
 function TabBarView({ tabs, active, onSelect }: Readonly<{ tabs: Tab[]; active: string | null; onSelect: (name: string) => void }>) {
@@ -57,7 +58,7 @@ function TabBarView({ tabs, active, onSelect }: Readonly<{ tabs: Tab[]; active: 
 
   return (
     <View
-      style={[styles.bar, { bottom: insets.bottom + TAB_BAR_GAP, backgroundColor: colors.barBg, borderColor: colors.border }]}
+      style={[styles.bar, shadowUp, { paddingBottom: insets.bottom + 10, backgroundColor: colors.barBg, borderTopColor: colors.border }]}
       accessibilityRole="tablist">
       {tabs.map((tab) => {
         const focused = tab.name === active;
@@ -69,9 +70,10 @@ function TabBarView({ tabs, active, onSelect }: Readonly<{ tabs: Tab[]; active: 
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={t(tab.labelKey)}
-            hitSlop={6}
-            style={[styles.item, focused && { backgroundColor: colors.accentTint }]}>
-            <Icon size={22} strokeWidth={2} color={focused ? colors.accentText : colors.text3} />
+            style={styles.item}>
+            <View style={[styles.icon, focused && { backgroundColor: colors.accent }]}>
+              <Icon size={22} strokeWidth={1.9} color={focused ? colors.onAccent : colors.text3} />
+            </View>
           </Pressable>
         );
       })}
@@ -82,15 +84,14 @@ function TabBarView({ tabs, active, onSelect }: Readonly<{ tabs: Tab[]; active: 
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    height: TAB_BAR_HEIGHT,
-    borderRadius: 100,
-    borderWidth: 1,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: 1,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingHorizontal: 6,
   },
-  item: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 56, height: 36, borderRadius: 100, alignItems: 'center', justifyContent: 'center' },
 });

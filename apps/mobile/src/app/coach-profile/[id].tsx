@@ -18,15 +18,16 @@ import { useLocale } from '@/i18n/IntlProvider';
 import { openPage } from '@/nav/open';
 import { useSessionLabels } from '@/sessions/labels';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
-import { Avatar } from '@/ui/Avatar';
+import { radius, shadow, shadowHero } from '@/theme/tokens';
+import { initialsOf } from '@/ui/Avatar';
 import { BackLink } from '@/ui/BackLink';
+import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
+import { HeroPanel } from '@/ui/Gradient';
 import { LinkText } from '@/ui/LinkText';
 import { Screen } from '@/ui/Screen';
 import { DetailSkeleton } from '@/ui/Skeleton';
-import { Stripes } from '@/ui/Stripes';
 import { Text } from '@/ui/Text';
 
 /** Few enough spots left that the row says so in accent (as the web's). */
@@ -51,7 +52,7 @@ function SessionRow({ s }: { s: Session }) {
     <Pressable
       accessibilityRole="link"
       onPress={() => openPage(`/session/${s.id}`)}
-      style={[styles.sessionRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      style={[styles.sessionRow, shadow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.date, { backgroundColor: colors.surface2 }]}>
         <Text variant="label">{l.day(s.startsAt)}</Text>
         <Text variant="title" style={styles.dayNum}>
@@ -59,10 +60,10 @@ function SessionRow({ s }: { s: Session }) {
         </Text>
       </View>
       <View style={styles.grow}>
-        <Text style={styles.rowTitle}>{l.title(s)}</Text>
-        <Text variant="label">
-          {[l.sport(s.sport), s.level && l.level(s.level), s.venue.name].filter(Boolean).join(' · ')}
+        <Text weight="bold" style={styles.rowTitle}>
+          {l.title(s)}
         </Text>
+        <Text variant="label">{[l.sport(s.sport), s.level && l.level(s.level), s.venue.name].filter(Boolean).join(' · ')}</Text>
         <Text variant="label">
           {l.time(s.startsAt)} · {l.minutes(s.durationMin)}
         </Text>
@@ -71,10 +72,14 @@ function SessionRow({ s }: { s: Session }) {
         </Text>
       </View>
       <View style={styles.buy}>
-        <Text style={styles.rowTitle}>{l.price(s.price)}</Text>
-        <Text variant="label" style={{ color: left === 0 ? colors.text2 : colors.accentText }}>
-          {left === 0 ? t('details') : t('book')}
+        <Text weight="bold" style={styles.rowTitle}>
+          {l.price(s.price)}
         </Text>
+        <View style={[styles.cta, left === 0 ? { borderColor: colors.border } : { backgroundColor: colors.accent, borderColor: colors.accent }]}>
+          <Text variant="label" weight="bold" style={{ color: left === 0 ? colors.text2 : colors.onAccent }}>
+            {left === 0 ? t('details') : t('book')}
+          </Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -88,7 +93,7 @@ export default function CoachProfilePage() {
   const td = useTranslations('data');
   const to = useTranslations('onboarding');
   const te = useTranslations('errors');
-  const { locale } = useLocale();
+  const { locale, isRTL } = useLocale();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const l = useSessionLabels();
@@ -144,8 +149,24 @@ export default function CoachProfilePage() {
     c.gender && td(`gender.${c.gender}`),
   ].filter((m): m is string => !!m);
   const follows = [
-    ...(c.instagram ? [{ label: to('instagram'), sub: `@${socialHandle('instagram', c.instagram)}`, url: c.instagram }] : []),
-    ...(c.tiktok ? [{ label: to('tiktok'), sub: `@${socialHandle('tiktok', c.tiktok)}`, url: c.tiktok }] : []),
+    ...(c.instagram
+      ? [
+          {
+            label: to('instagram'),
+            sub: `@${socialHandle('instagram', c.instagram)}`,
+            url: c.instagram,
+          },
+        ]
+      : []),
+    ...(c.tiktok
+      ? [
+          {
+            label: to('tiktok'),
+            sub: `@${socialHandle('tiktok', c.tiktok)}`,
+            url: c.tiktok,
+          },
+        ]
+      : []),
     ...c.links.map((k) => ({ label: k.label, sub: hostOf(k.url), url: k.url })),
   ];
   const takesRequests = c.privatePrice !== null && c.privateDuration !== null && c.venues.length > 0 && c.sports.length > 0;
@@ -164,54 +185,91 @@ export default function CoachProfilePage() {
   };
   const showRequest = !user || isMember;
 
-  return (
-    <Screen fade>
-      <BackLink label={t('backToExplore')} />
-      <View style={[styles.cover, { backgroundColor: colors.surface }]}>
-        {c.coverUrl ? <Image source={{ uri: c.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Stripes />}
-      </View>
-      <View style={styles.head}>
-        <View style={[styles.ring, { borderColor: colors.bg, backgroundColor: colors.bg }]}>
-          {c.photoUrl ? <Image source={{ uri: c.photoUrl }} style={styles.face} /> : <Avatar name={c.name} size={96} />}
-        </View>
-        <Text variant="display">{c.name}</Text>
-        <Text variant="label">
-          {/* Reviews aren't built yet: say so, as the Explore card does, rather than a 0.0 rating. */}
-          {[tx('noReviews'), ...meta].join(' · ')}
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // The 1:1 bar above the tab bar, as the web's on phones: price, and Request (or Log in) when this viewer can ask.
+  const footer = takesRequests && (
+    <View style={styles.bar}>
+      <View style={styles.grow}>
+        <Text variant="eyebrow">{t('privateSession')}</Text>
+        <Text weight="bold">
+          {l.price(c.privatePrice!)} <Text variant="label">{t('perSession', { minutes: c.privateDuration! })}</Text>
         </Text>
       </View>
+      {showRequest && (
+        <View style={styles.action}>
+          <Button label={user ? t('requestSession') : t('logInShort')} onPress={request} />
+        </View>
+      )}
+    </View>
+  );
+
+  return (
+    <Screen fade footer={footer}>
+      <View style={[styles.clip, shadowHero]}>
+        <HeroPanel style={[styles.hero, c.coverUrl ? { backgroundColor: colors.navy } : null]}>
+          {c.coverUrl && <Image source={{ uri: c.coverUrl }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit="cover" />}
+          <Pressable accessibilityRole="link" onPress={back} style={styles.back}>
+            <Text weight="bold" style={{ color: colors.onHero }}>
+              {isRTL ? '›' : '‹'} {t('backToExplore')}
+            </Text>
+          </Pressable>
+          <View style={styles.head}>
+            {c.photoUrl ? (
+              <Image source={{ uri: c.photoUrl }} style={styles.face} />
+            ) : (
+              <View style={[styles.face, styles.initials, { backgroundColor: colors.navy }]}>
+                <Text variant="display" style={[styles.initialsText, { color: colors.accent }]}>
+                  {initialsOf(c.name)}
+                </Text>
+              </View>
+            )}
+            <View style={styles.grow}>
+              <Text variant="display" style={[styles.name, { color: colors.onHero }]}>
+                {c.name}
+              </Text>
+              <Text style={{ color: colors.onHero2 }}>
+                {/* Reviews aren't built yet: say so, as the Explore card does, rather than a 0.0 rating. */}
+                {[tx('noReviews'), ...meta].join(' · ')}
+              </Text>
+            </View>
+          </View>
+        </HeroPanel>
+      </View>
       {sent && (
-        <Pressable onPress={() => setSent(false)} style={[styles.notice, { borderColor: colors.accentText, backgroundColor: colors.accentTint }]}>
+        <Pressable
+          onPress={() => setSent(false)}
+          style={[
+            styles.notice,
+            {
+              borderColor: colors.accentText,
+              backgroundColor: colors.accentTint,
+            },
+          ]}>
           <Text>{t('sent')}</Text>
         </Pressable>
       )}
 
-      {c.sports.length > 0 && (
-        <View style={styles.wrap}>
-          {c.sports.map((s) => (
-            <View key={s.id} style={[styles.pill, { borderColor: colors.border }]}>
-              <Text variant="label">{sportName(s, locale)}</Text>
+      {(c.sports.length > 0 || c.bio) && (
+        <Card style={styles.box}>
+          {c.sports.length > 0 && (
+            <View style={styles.wrap}>
+              {c.sports.map((s) => (
+                <View key={s.id} style={[styles.pill, { backgroundColor: colors.accentTag }]}>
+                  <Text variant="label" weight="bold" style={{ color: colors.accentText }}>
+                    {sportName(s, locale)}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-      )}
-      {c.bio && <Text muted>{c.bio}</Text>}
-
-      {takesRequests && (
-        <Card style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
-          <Text variant="eyebrow" style={{ color: colors.onAccent }}>
-            {t('privateSession')}
-          </Text>
-          <Text variant="display" style={[styles.privatePrice, { color: colors.onAccent }]}>
-            {l.price(c.privatePrice!)} <Text style={{ color: colors.onAccent }}>{t('perSession', { minutes: c.privateDuration! })}</Text>
-          </Text>
-          <Text style={{ color: colors.onAccent }}>
-            {t('privateNote', { sports: c.sports.map((s) => sportName(s, locale)).join(' / '), name: firstName })}
-          </Text>
-          {showRequest && (
-            <Pressable onPress={request} accessibilityRole="button" style={[styles.darkButton, { backgroundColor: colors.onAccent }]}>
-              <Text style={{ color: colors.accent }}>{user ? t('requestSession') : t('logInShort')}</Text>
-            </Pressable>
+          )}
+          {c.bio && <Text muted>{c.bio}</Text>}
+          {takesRequests && (
+            <Text variant="label">
+              {t('privateNote', {
+                sports: c.sports.map((s) => sportName(s, locale)).join(' / '),
+                name: firstName,
+              })}
+            </Text>
           )}
         </Card>
       )}
@@ -254,7 +312,9 @@ export default function CoachProfilePage() {
               <Pressable
                 key={m.id}
                 accessibilityRole="button"
-                accessibilityLabel={t('openMedia', { caption: m.caption ?? t('untitled') })}
+                accessibilityLabel={t('openMedia', {
+                  caption: m.caption ?? t('untitled'),
+                })}
                 onPress={() => (m.kind === 'VIDEO' ? Linking.openURL(m.url) : setViewing(m))}
                 style={[styles.tile, { backgroundColor: colors.surface2 }]}>
                 {m.kind === 'PHOTO' ? (
@@ -332,9 +392,12 @@ export default function CoachProfilePage() {
       </Modal>
 
       <Modal visible={!!viewing} animationType="fade" transparent onRequestClose={() => setViewing(null)}>
-        <Pressable style={styles.viewer} onPress={() => setViewing(null)} accessibilityLabel={t('close')}>
+        <Pressable
+          style={[styles.viewer, { backgroundColor: colors.viewerBackdrop }]}
+          onPress={() => setViewing(null)}
+          accessibilityLabel={t('close')}>
           {viewing && <Image source={{ uri: viewing.url }} style={styles.full} contentFit="contain" />}
-          {viewing?.caption && <Text style={styles.caption}>{viewing.caption}</Text>}
+          {viewing?.caption && <Text style={[styles.caption, { color: colors.onMedia }]}>{viewing.caption}</Text>}
         </Pressable>
       </Modal>
     </Screen>
@@ -342,33 +405,91 @@ export default function CoachProfilePage() {
 }
 
 const styles = StyleSheet.create({
-  cover: { height: 150, borderRadius: radius.card + 4, overflow: 'hidden' },
-  head: { marginTop: -60, paddingHorizontal: 4, gap: 6 },
-  ring: { width: 104, height: 104, borderRadius: 52, borderWidth: 4, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  face: { width: 96, height: 96, borderRadius: 48 },
-  notice: { borderWidth: 1, borderRadius: 12, padding: 14 },
+  clip: { borderRadius: radius.hero },
+  hero: { borderRadius: radius.hero, overflow: 'hidden', padding: 18, gap: 16 },
+  coverImage: { opacity: 0.4 },
+  back: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  // Rounded square, lime initials on navy, as in the prototype.
+  face: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  initials: { alignItems: 'center', justifyContent: 'center' },
+  initialsText: { fontSize: 26, lineHeight: 30 },
+  name: { fontSize: 26, lineHeight: 30 },
+  box: { gap: 12 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  action: { flexShrink: 0 },
+  notice: { borderWidth: 1, borderRadius: 14, padding: 14 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { borderWidth: 1, borderRadius: 100, paddingHorizontal: 14, paddingVertical: 7 },
-  privatePrice: { fontSize: 34, lineHeight: 38 },
-  darkButton: { minHeight: 48, borderRadius: radius.input, alignItems: 'center', justifyContent: 'center' },
+  pill: { borderRadius: 100, paddingHorizontal: 14, paddingVertical: 7 },
   chipRow: { marginHorizontal: -16, flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: 16 },
-  sessionRow: { flexDirection: 'row', gap: 12, borderWidth: 1, borderRadius: radius.row, padding: 12, alignItems: 'center' },
-  date: { width: 52, borderRadius: 10, paddingVertical: 8, alignItems: 'center' },
-  dayNum: { fontSize: 26, lineHeight: 28 },
+  sessionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: radius.row,
+    padding: 12,
+    alignItems: 'center',
+  },
+  date: {
+    width: 52,
+    borderRadius: 14,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  dayNum: { fontSize: 22, lineHeight: 26 },
   grow: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 15 },
-  buy: { alignItems: 'flex-end', gap: 4 },
-  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.card, padding: 24, gap: 6 },
+  buy: { alignItems: 'flex-end', gap: 6 },
+  cta: {
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  empty: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: radius.card,
+    padding: 24,
+    gap: 6,
+  },
   center: { textAlign: 'center' },
-  mediaHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  mediaHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tile: { width: '32%', aspectRatio: 1, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  tile: {
+    width: '32%',
+    aspectRatio: 1,
+    borderRadius: 14,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   play: { alignItems: 'center', gap: 4 },
   item: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   sheet: { padding: 20, gap: 16 },
-  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center', padding: 16 },
+  sheetHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  viewer: { flex: 1, justifyContent: 'center', padding: 16 },
   full: { width: '100%', height: '80%' },
-  caption: { color: '#f4f5f0', textAlign: 'center', marginTop: 12 },
+  caption: { textAlign: 'center', marginTop: 12 },
 });

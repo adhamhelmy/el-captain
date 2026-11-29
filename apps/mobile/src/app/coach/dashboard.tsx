@@ -131,7 +131,7 @@ export default function CoachDashboard() {
   return (
     <Screen>
       <Text variant="label">{t('welcome')}</Text>
-      <Text variant="display">{t('title', { name: isolate((user?.name ?? '').split(' ')[0].toUpperCase()) })}</Text>
+      <Text variant="display">{t('title', { name: isolate((user?.name ?? '').split(' ')[0]) })}</Text>
       <Button label={ts('add')} onPress={() => setAdding(true)} />
       {notice && (
         <Pressable onPress={() => setNotice(null)} accessibilityRole="alert" style={[styles.notice, { borderColor: colors.accentText, backgroundColor: colors.accentTint }]}>
@@ -282,11 +282,11 @@ const styles = StyleSheet.create({
   setupTitle: { fontSize: 16 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   trackFill: { height: 6, borderRadius: 3 },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 10, padding: 12 },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 14, padding: 12 },
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   check: { fontSize: 12 },
   session: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: radius.card, padding: 12 },
-  date: { width: 48, alignItems: 'center', borderRadius: 8, paddingVertical: 6 },
+  date: { width: 48, alignItems: 'center', borderRadius: 12, paddingVertical: 6 },
   dow: { fontSize: 11 },
   dnum: { fontSize: 24, lineHeight: 26 },
   sessionTitle: { fontSize: 15 },

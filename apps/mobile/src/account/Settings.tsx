@@ -153,13 +153,11 @@ function DeleteAccount() {
   );
 }
 
-/** The settings card on both profile tabs. */
-export function Settings() {
-  const tt = useTranslations('theme');
+/** The settings card on both profile tabs. A member logs out from their links card instead, so `logOut` is off there. */
+export function Settings({ logOut = true }: Readonly<{ logOut?: boolean }>) {
   const tl = useTranslations('locale');
   const tp = useTranslations('profile');
   const tc = useTranslations('common');
-  const { choice, setScheme } = useTheme();
   const { locale, setLocale } = useLocale();
   const { signOut } = useAuth();
 
@@ -167,14 +165,6 @@ export function Settings() {
     <>
       <Card>
         <Text variant="title">{tp('settings')}</Text>
-        <SettingRow label={tt('setting')} hint={tt('settingHint')}>
-          <Segmented
-            label={tt('setting')}
-            value={choice ?? 'system'}
-            onChange={(v) => setScheme(v === 'system' ? null : v)}
-            options={(['dark', 'light', 'system'] as const).map((c) => ({ value: c, label: tt(`choice.${c}`) }))}
-          />
-        </SettingRow>
         <SettingRow label={tl('setting')} hint={tl('settingHint')}>
           <Segmented
             label={tl('setting')}
@@ -186,12 +176,12 @@ export function Settings() {
         <PasswordSetting />
         <DeleteAccount />
       </Card>
-      <Button label={tc('logOut')} variant="secondary" onPress={() => signOut()} />
+      {logOut && <Button label={tc('logOut')} variant="secondary" onPress={() => signOut()} />}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: 14, marginTop: 4 },
-  danger: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 12 },
+  danger: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 12 },
 });

@@ -1,3 +1,5 @@
 .top { align-items: center; }
-.title { font-size: clamp(56px, 7vw, 96px); }
+.title { font-size: clamp(41px, 5.2vw, 71px); }
+/* The accent word ("counts.") is lime on the navy panel. */
+.title span { color: var(--accent); }
 .tagline { font-size: 16px; margin-top: 16px; max-width: 380px; line-height: 1.6; }

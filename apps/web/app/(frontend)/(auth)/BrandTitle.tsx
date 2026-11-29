@@ -13,7 +13,7 @@ export function BrandTitle() {
   const coach = path === '/register' && params.get('role') === 'coach';
   return (
     <div>
-      <div className={`display lh-88 ${styles.title}`}>{t.rich(coach ? 'coachTitle' : 'title', { br, accent })}</div>
+      <div className={`display ${styles.title}`}>{t.rich(coach ? 'coachTitle' : 'title', { br, accent })}</div>
       <div className={`muted ${styles.tagline}`}>{coach ? th('coachText') : t('tagline')}</div>
     </div>
   );

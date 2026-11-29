@@ -3,7 +3,7 @@
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .toolbarStart { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .weekNav { display: flex; align-items: center; gap: 8px; }
-.arrow { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 18px; line-height: 1; }
+.arrow { width: 36px; height: 36px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 18px; line-height: 1; }
 .arrow:disabled { opacity: 0.35; cursor: not-allowed; }
 :dir(rtl) .flip { display: inline-block; transform: scaleX(-1); }
 .weekLabel { display: flex; flex-direction: column; line-height: 1.2; padding-inline-start: 4px; }
@@ -23,7 +23,7 @@
 .end { text-align: end; }
 .price { font-weight: 600; }
 
-.cards { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.cards { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
 .card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 14px; }
 .card:last-child { border-bottom: none; }
 .cardTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

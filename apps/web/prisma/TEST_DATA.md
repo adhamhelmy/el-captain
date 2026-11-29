@@ -26,4 +26,13 @@ Deleting them removes their bookings and private requests (cascade).
 - One private session "Private yoga" for member5 and its accepted request; three pending and one declined private request.
 - Sports Circuit, Strength and Spin added to the profile; city set to "Zamalek, Cairo" if it was empty.
 
+## Upcoming bookings for member1 (added 2026-11-29, by hand in SQL)
+
+So the member dashboard shows "Your next session" and "Coming up":
+
+- Session `test_upcoming_circuit` "Test: Evening Circuit" (Circuit, Tue Dec 1 2026, 6:00 PM Cairo) and session `test_upcoming_strength` "Test: Saturday Strength" (Strength, Sat Dec 5 2026, 8:00 AM Cairo), both group sessions by coach@elcaptain.com at "Test: Al-Azhar Park Lawn".
+- Confirmed bookings `test_upcoming_b1` and `test_upcoming_b2` for member1@test.elcaptain.com (no payment rows).
+
+They go away with the "Test: …" sessions in the cleanup below. Once those dates pass, the dashboard has no upcoming session again.
+
 Cleanup: delete the `@test.elcaptain.com` users, then the sessions titled "Test: …" and the "Private yoga" session (if not already gone with its member), then the "Test: Al-Azhar Park Lawn" venue.

@@ -16,7 +16,7 @@ export function Button({ label, onPress, variant = 'primary', busy, icon: Icon }
   const look = {
     primary: { bg: colors.accent, border: colors.accent, fg: colors.onAccent },
     secondary: { bg: colors.surface, border: colors.border, fg: colors.text },
-    danger: { bg: colors.warn, border: colors.warn, fg: '#ffffff' },
+    danger: { bg: colors.warn, border: colors.warn, fg: colors.onHero },
     dangerOutline: { bg: colors.surface, border: colors.warn, fg: colors.warn },
   }[variant];
   return (
@@ -30,7 +30,7 @@ export function Button({ label, onPress, variant = 'primary', busy, icon: Icon }
       ) : (
         <>
           {Icon && <Icon size={18} strokeWidth={2.2} color={look.fg} />}
-          <Text style={[styles.label, { fontFamily: uiFont(isRTL, 'semibold'), color: look.fg }]}>{label}</Text>
+          <Text style={[styles.label, { fontFamily: uiFont(isRTL, 'bold'), color: look.fg }]}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -40,7 +40,7 @@ export function Button({ label, onPress, variant = 'primary', busy, icon: Icon }
 const styles = StyleSheet.create({
   btn: {
     minHeight: 48,
-    borderRadius: radius.input,
+    borderRadius: radius.button,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,

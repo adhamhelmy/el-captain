@@ -9,7 +9,7 @@ import { Lightbox } from '@/components/Lightbox';
 import { MediaGallery } from '@/components/MediaGallery';
 import { useLanguageName } from '@/components/PersonalFields';
 import { PrivateRequestForm } from '@/components/PrivateRequestForm';
-import { Avatar, Back, initialsOf } from '@/components/ui';
+import { Avatar, initialsOf } from '@/components/ui';
 import { certificationFileUrl, getCoach } from '@/lib/client/coach-api';
 import { useSessionLabels } from '@/lib/client/session-labels';
 import { listSessions } from '@/lib/client/session-api';
@@ -105,30 +105,30 @@ export function CoachProfile({ id, area }: Readonly<{ id: string; area: '' | '/u
 
   return (
     <div className={`page detail ${styles.page} ${takesRequests ? styles.withBar : ''}`}>
-      <Back href={`${area}/explore`}>{t('backToExplore')}</Back>
-      <div className={styles.cover}>
+      <header className={`hero-panel ${styles.hero} ${c.coverUrl ? styles.hasCover : ''}`}>
         {c.coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
           <img src={c.coverUrl} alt='' className={styles.coverImage} />
         )}
-      </div>
-      <header className={styles.head}>
-        <div className={styles.ring}>
-          <Avatar initials={initialsOf(c.name)} size={96} accent src={c.photoUrl} className={styles.face} />
-        </div>
-        <div className={styles.headText}>
-          <h1 className={`display ${styles.name}`} dir='auto'>
-            {c.name}
-          </h1>
-          <div className={styles.meta}>
-            {/* Reviews aren't built yet: say so, as the Explore card does, rather than a 0.0 rating. */}
-            <span className={styles.rating}>{tx('noReviews')}</span>
-            {meta.map((m) => (
-              <Fragment key={m}>
-                <span aria-hidden>·</span>
-                <bdi>{m}</bdi>
-              </Fragment>
-            ))}
+        <Link href={`${area}/explore`} className={`plain ${styles.back}`}>
+          <span aria-hidden>‹</span> {t('backToExplore')}
+        </Link>
+        <div className={styles.head}>
+          <Avatar initials={initialsOf(c.name)} size={96} src={c.photoUrl} className={`navy ${styles.face}`} />
+          <div className={styles.headText}>
+            <h1 className={`display ${styles.name}`} dir='auto'>
+              {c.name}
+            </h1>
+            <div className={styles.meta}>
+              {/* Reviews aren't built yet: say so, as the Explore card does, rather than a 0.0 rating. */}
+              <span className={styles.rating}>{tx('noReviews')}</span>
+              {meta.map((m) => (
+                <Fragment key={m}>
+                  <span aria-hidden>·</span>
+                  <bdi>{m}</bdi>
+                </Fragment>
+              ))}
+            </div>
           </div>
         </div>
       </header>
@@ -137,7 +137,7 @@ export function CoachProfile({ id, area }: Readonly<{ id: string; area: '' | '/u
       <div className={styles.layout}>
         <div className={styles.main}>
           {(c.sports.length > 0 || c.bio) && (
-            <section className={styles.intro}>
+            <section className={`${styles.sideCard} ${styles.intro}`}>
               {c.sports.length > 0 && (
                 <div className={styles.pills}>
                   {c.sports.map((s) => (

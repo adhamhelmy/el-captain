@@ -13,7 +13,7 @@ export function LocaleToggle() {
   return (
     <button
       type='button'
-      className='theme-btn locale-btn'
+      className='icon-btn locale-btn'
       disabled={pending}
       onClick={() => start(() => setLocale(current === 'ar' ? 'en' : 'ar'))}
       aria-label={t('switchTo')}

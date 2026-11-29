@@ -1,8 +1,8 @@
 // First, before anything formats a message: the phone's JS engine lacks parts of Intl.
 import '@/i18n/polyfills';
-import { BebasNeue_400Regular } from '@expo-google-fonts/bebas-neue';
 import { Cairo_500Medium, Cairo_700Bold } from '@expo-google-fonts/cairo';
-import { SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold } from '@expo-google-fonts/dm-sans';
+import { Outfit_800ExtraBold } from '@expo-google-fonts/outfit';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,7 +17,7 @@ import { NoticeBanner } from '@/ui/NoticeBanner';
 SplashScreen.preventAutoHideAsync();
 
 function Root({ fontsReady }: { fontsReady: boolean }) {
-  const { scheme, colors } = useTheme();
+  const { colors } = useTheme();
   const { status } = useAuth();
   const ready = fontsReady && status === 'ready';
 
@@ -29,7 +29,8 @@ function Root({ fontsReady }: { fontsReady: boolean }) {
 
   return (
     <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/* Light only: dark content on light screens. Navy panels set their own. */}
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       {/* Detail pages sit outside the tab groups; this keeps the bar on them, still while they slide in. */}
       <DetailTabBar />
@@ -40,11 +41,12 @@ function Root({ fontsReady }: { fontsReady: boolean }) {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    BebasNeue_400Regular,
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
+    Outfit_800ExtraBold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    DMSans_800ExtraBold,
     Cairo_500Medium,
     Cairo_700Bold,
   });

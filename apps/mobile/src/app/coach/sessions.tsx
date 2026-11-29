@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   day: { gap: 8 },
   dayHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   dayNum: { fontSize: 18 },
-  agendaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, borderStartWidth: 3 },
+  agendaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, borderStartWidth: 3 },
   agendaTitle: { flex: 1, fontSize: 14 },
   cards: { gap: 10 },
   card: { borderWidth: 1, borderRadius: radius.card, padding: 14, gap: 10 },

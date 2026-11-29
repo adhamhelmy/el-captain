@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { SessionCard } from '@/components/sessions';
@@ -8,6 +9,7 @@ import { listCoaches, searchSports } from '@/lib/client/coach-api';
 import { listSessions } from '@/lib/client/session-api';
 import type { PublicCoachDTO, SessionDTO, SportDTO } from '@/lib/server/dto';
 import { sportName } from '@/lib/shared/coach-rules';
+import { exploreViewHref, exploreViewOf, type ExploreView } from '@/lib/shared/member-nav';
 import { ExploreCoachCard } from './ExploreCoachCard';
 import styles from './Explore.module.css';
 
@@ -75,9 +77,21 @@ function Search({ area }: Readonly<{ area: Area }>) {
   const sportHits = needle ? sports.filter((s) => s.id !== sport && matches(s, needle)) : [];
   const filtered = needle !== '' || sport !== 'all';
   const shownCoaches = allCoaches ? coaches : coaches?.slice(0, COACHES_SHOWN);
+  // Members on phones see one list at a time, picked with the Sessions | Coaches switch.
+  const view = area === '/user' ? exploreViewOf(params.get('view')) : null;
+  const onPhone = (list: ExploreView) => (view && view !== list ? ` ${styles.phoneHidden}` : '');
 
   return (
     <div className='page'>
+      {view && (
+        <nav className='explore-switch' aria-label={t('switchLabel')}>
+          {(['sessions', 'coaches'] as const).map((v) => (
+            <Link key={v} href={exploreViewHref(area, v)} className={v === view ? 'on' : ''} aria-current={v === view ? 'page' : undefined}>
+              {t(v)}
+            </Link>
+          ))}
+        </nav>
+      )}
       <div className='title'>{t('title')}</div>
       <div className='sub'>{t('sub')}</div>
       <div className={styles.filters}>
@@ -99,7 +113,7 @@ function Search({ area }: Readonly<{ area: Area }>) {
       )}
 
       {coaches && (coaches.length > 0 || filtered) && (
-        <section className={styles.section}>
+        <section className={`${styles.section}${onPhone('coaches')}`}>
           <SectionHead title={t('coaches')} />
           <div className='grid-cards'>
             {shownCoaches?.map((c) => (
@@ -115,7 +129,7 @@ function Search({ area }: Readonly<{ area: Area }>) {
         </section>
       )}
 
-      <section className={styles.section}>
+      <section className={`${styles.section}${onPhone('sessions')}`}>
         <SectionHead title={t('sessions')} />
         <div className='grid-cards'>
           {sessions?.map((s) => (

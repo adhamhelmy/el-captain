@@ -12,12 +12,12 @@ export const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** Initials in a circle like the web's <Avatar accent>. */
+/** Initials in a circle like the web's <Avatar accent>: lime with dark ink. */
 export function Avatar({ name, size = 64 }: { name: string; size?: number }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accentTint }]}>
-      <Text variant="title" style={{ color: colors.accentText, fontSize: size * 0.4 }}>
+    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accent }]}>
+      <Text variant="title" style={{ color: colors.onAccent, fontSize: size * 0.34 }}>
         {initialsOf(name)}
       </Text>
     </View>

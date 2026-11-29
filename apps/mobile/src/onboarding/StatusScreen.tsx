@@ -98,7 +98,7 @@ export function StatusScreen({ data }: { data: Onboarding }) {
 const styles = StyleSheet.create({
   gap: { gap: 8 },
   tag: { flexDirection: 'row' },
-  title: { fontSize: 44, lineHeight: 46 },
+  title: { fontSize: 38, lineHeight: 42 },
   timeline: { gap: 0 },
   tlItem: { flexDirection: 'row', gap: 12 },
   tlRail: { alignItems: 'center', width: 24 },

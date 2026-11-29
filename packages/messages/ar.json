@@ -85,24 +85,20 @@
     },
     "sports": "الرياضات",
     "pendingRequests": "{count, plural, one {طلب واحد مستني} two {طلبين مستنيين} few {# طلبات مستنية} many {# طلب مستني} other {# طلب مستني}}",
-    "venues": "الأماكن"
+    "venues": "الأماكن",
+    "tab": {
+      "home": "الرئيسية",
+      "explore": "استكشف",
+      "sessions": "تماريني",
+      "profile": "البروفايل",
+      "label": "التنقل الرئيسي"
+    }
   },
   "footer": {
     "copyright": "© 2026 الكابتن",
     "about": "عننا",
     "faq": "أسئلة شائعة",
     "contact": "كلّمنا"
-  },
-  "theme": {
-    "switchToLight": "حوّل للوضع الفاتح",
-    "switchToDark": "حوّل للوضع الغامق",
-    "setting": "المظهر",
-    "settingHint": "بدّل بين الوضع الفاتح والغامق",
-    "choice": {
-      "dark": "غامق",
-      "light": "فاتح",
-      "system": "زي الجهاز"
-    }
   },
   "authBrand": {
     "title": "كل تمرين<br></br><accent>بيفرق.</accent>",
@@ -208,10 +204,13 @@
     "showAll": "اعرض كل المدربين ({count})",
     "showLess": "اعرض أقل",
     "noReviews": "لسه مفيش تقييمات",
-    "noLocation": "لسه مفيش مكان"
+    "noLocation": "لسه مفيش مكان",
+    "switchLabel": "اعرض التمارين أو المدربين"
   },
   "session": {
     "backToExplore": "استكشف",
+    "details": "تفاصيل التمرين",
+    "priceLabel": "سعر التمرين",
     "whatToExpect": "هتعمل إيه",
     "where": "فين",
     "map": "افتح الخريطة ←",
@@ -385,9 +384,9 @@
     "noUpcoming": "لسه ما حجزتش حاجة. <link>استكشف التمارين</link>",
     "viewDetails": "التفاصيل ←",
     "stats": {
-      "upcoming": "تمارين جاية",
-      "completed": "تمارين خلصت",
-      "coaches": "مدربين اتمرّنت معاهم"
+      "upcoming": "جاية",
+      "completed": "خلصت",
+      "coaches": "مدربين"
     },
     "picked": "اخترناهم ليك",
     "exploreAll": "استكشف ←"
@@ -399,7 +398,8 @@
     "details": "التفاصيل",
     "bookAgain": "احجز تاني",
     "empty": "مفيش حاجة هنا لسه. <link>استكشف التمارين</link>",
-    "requests": "الطلبات"
+    "requests": "الطلبات",
+    "coaches": "المدربين"
   },
   "userCoaches": {
     "none": "احجز تمرين والمدربين بتوعك هيظهروا هنا. <link>استكشف التمارين</link>",
@@ -610,7 +610,6 @@
       "account": "الحساب",
       "media": "صور وفيديوهات"
     },
-    "theme": "المظهر",
     "language": "اللغة",
     "unsaved": "فيه تعديلات ماتحفظتش",
     "discard": "تجاهل",
