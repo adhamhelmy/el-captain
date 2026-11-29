@@ -26,6 +26,10 @@ Deleting them removes their bookings and private requests (cascade).
 - One private session "Private yoga" for member5 and its accepted request; three pending and one declined private request.
 - Sports Circuit, Strength and Spin added to the profile; city set to "Zamalek, Cairo" if it was empty.
 
+## Open sessions to book (added 2026-11-29)
+
+12 group sessions by coach@elcaptain.com titled "Test: Book me <sport> <n>", one a day from tomorrow, capacity 10, nobody booked: Circuit EGP 200, Strength EGP 300, Spin EGP 150, Yoga free. Every `npm run db:seed:test` tops them back up to 12 upcoming ones, so the booking flow can be tried again and again.
+
 ## Upcoming bookings for member1 (added 2026-11-29, by hand in SQL)
 
 So the member dashboard shows "Your next session" and "Coming up":
@@ -35,4 +39,4 @@ So the member dashboard shows "Your next session" and "Coming up":
 
 They go away with the "Test: …" sessions in the cleanup below. Once those dates pass, the dashboard has no upcoming session again.
 
-Cleanup: delete the `@test.elcaptain.com` users, then the sessions titled "Test: …" and the "Private yoga" session (if not already gone with its member), then the "Test: Al-Azhar Park Lawn" venue.
+Cleanup: delete the `@test.elcaptain.com` users, then the sessions titled "Test: …" (including "Test: Book me …") and the "Private yoga" session (if not already gone with its member), then the "Test: Al-Azhar Park Lawn" venue.

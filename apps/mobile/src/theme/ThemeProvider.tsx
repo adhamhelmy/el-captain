@@ -6,7 +6,7 @@ type ThemeValue = { colors: Palette };
 const value: ThemeValue = { colors };
 const ThemeContext = createContext<ThemeValue>(value);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

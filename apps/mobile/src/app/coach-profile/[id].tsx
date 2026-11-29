@@ -20,7 +20,6 @@ import { useSessionLabels } from '@/sessions/labels';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadow, shadowHero } from '@/theme/tokens';
 import { initialsOf } from '@/ui/Avatar';
-import { BackLink } from '@/ui/BackLink';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
@@ -41,13 +40,15 @@ const hostOf = (url: string) => {
   }
 };
 
-function SessionRow({ s }: { s: Session }) {
+function SessionRow({ s }: Readonly<{ s: Session }>) {
   const t = useTranslations('coachProfile');
   const td = useTranslations('data');
   const l = useSessionLabels();
   const { colors } = useTheme();
   const left = Math.max(s.capacity - s.booked, 0);
-  const spotsColor = left === 0 ? colors.warn : left <= LOW_SPOTS ? colors.accentText : colors.text2;
+  let spotsColor = colors.text2;
+  if (left === 0) spotsColor = colors.warn;
+  else if (left <= LOW_SPOTS) spotsColor = colors.accentText;
   return (
     <Pressable
       accessibilityRole="link"
@@ -85,6 +86,25 @@ function SessionRow({ s }: { s: Session }) {
   );
 }
 
+/** City, languages, age and gender, the ones the coach filled in. */
+function metaOf(c: PublicCoach, locale: string, t: (key: 'age', v: { age: number }) => string, td: (key: string) => string) {
+  return [
+    c.city,
+    c.languages.length > 0 && c.languages.map((code) => languageName(code, locale)).join(', '),
+    c.age !== null && t('age', { age: c.age }),
+    c.gender && td(`gender.${c.gender}`),
+  ].filter((m): m is string => !!m);
+}
+
+/** Where to follow the coach: Instagram, TikTok, then their own links. */
+function followsOf(c: PublicCoach, to: (key: 'instagram' | 'tiktok') => string) {
+  const social = (['instagram', 'tiktok'] as const).flatMap((kind) => {
+    const url = c[kind];
+    return url ? [{ label: to(kind), sub: `@${socialHandle(kind, url)}`, url }] : [];
+  });
+  return [...social, ...c.links.map((k) => ({ label: k.label, sub: hostOf(k.url), url: k.url }))];
+}
+
 /** The web's CoachProfile for guests and members: who they are, upcoming sessions, media, private sessions, places, links. */
 export default function CoachProfilePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -93,7 +113,7 @@ export default function CoachProfilePage() {
   const td = useTranslations('data');
   const to = useTranslations('onboarding');
   const te = useTranslations('errors');
-  const { locale, isRTL } = useLocale();
+  const { locale } = useLocale();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const l = useSessionLabels();
@@ -118,7 +138,7 @@ export default function CoachProfilePage() {
       .then((d) => !stale && setC(d))
       // Offline with this page already showing from the cache: keep it rather than swap in the error.
       .catch(() => !stale && setC((shown) => shown ?? null));
-    load<Session[]>(DETAIL.coachSessions(id))
+    void load<Session[]>(DETAIL.coachSessions(id))
       .catch(() => [])
       .then((list) => !stale && setSessions(list));
     return () => {
@@ -128,47 +148,21 @@ export default function CoachProfilePage() {
 
   if (c === null) {
     return (
-      <Screen>
-        <BackLink label={t('backToExplore')} />
+      <Screen back>
         <Text variant="display">{te('generic')}</Text>
       </Screen>
     );
   }
   if (!c)
     return (
-      <Screen>
+      <Screen back>
         <DetailSkeleton cover />
       </Screen>
     );
 
   const firstName = c.name.trim().split(/\s+/)[0];
-  const meta = [
-    c.city,
-    c.languages.length > 0 && c.languages.map((code) => languageName(code, locale)).join(', '),
-    c.age !== null && t('age', { age: c.age }),
-    c.gender && td(`gender.${c.gender}`),
-  ].filter((m): m is string => !!m);
-  const follows = [
-    ...(c.instagram
-      ? [
-          {
-            label: to('instagram'),
-            sub: `@${socialHandle('instagram', c.instagram)}`,
-            url: c.instagram,
-          },
-        ]
-      : []),
-    ...(c.tiktok
-      ? [
-          {
-            label: to('tiktok'),
-            sub: `@${socialHandle('tiktok', c.tiktok)}`,
-            url: c.tiktok,
-          },
-        ]
-      : []),
-    ...c.links.map((k) => ({ label: k.label, sub: hostOf(k.url), url: k.url })),
-  ];
+  const meta = metaOf(c, locale, t, td);
+  const follows = followsOf(c, to);
   const takesRequests = c.privatePrice !== null && c.privateDuration !== null && c.venues.length > 0 && c.sports.length > 0;
   const sportsToFilter = filterSports(sessions, c.media);
   const shown = sport === 'all' ? sessions : sessions.filter((s) => s.sport.id === sport);
@@ -185,7 +179,6 @@ export default function CoachProfilePage() {
   };
   const showRequest = !user || isMember;
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   // The 1:1 bar above the tab bar, as the web's on phones: price, and Request (or Log in) when this viewer can ask.
   const footer = takesRequests && (
     <View style={styles.bar}>
@@ -204,15 +197,10 @@ export default function CoachProfilePage() {
   );
 
   return (
-    <Screen fade footer={footer}>
+    <Screen back fade footer={footer}>
       <View style={[styles.clip, shadowHero]}>
         <HeroPanel style={[styles.hero, c.coverUrl ? { backgroundColor: colors.navy } : null]}>
           {c.coverUrl && <Image source={{ uri: c.coverUrl }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit="cover" />}
-          <Pressable accessibilityRole="link" onPress={back} style={styles.back}>
-            <Text weight="bold" style={{ color: colors.onHero }}>
-              {isRTL ? '›' : '‹'} {t('backToExplore')}
-            </Text>
-          </Pressable>
           <View style={styles.head}>
             {c.photoUrl ? (
               <Image source={{ uri: c.photoUrl }} style={styles.face} />
@@ -408,13 +396,6 @@ const styles = StyleSheet.create({
   clip: { borderRadius: radius.hero },
   hero: { borderRadius: radius.hero, overflow: 'hidden', padding: 18, gap: 16 },
   coverImage: { opacity: 0.4 },
-  back: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   // Rounded square, lime initials on navy, as in the prototype.
   face: {

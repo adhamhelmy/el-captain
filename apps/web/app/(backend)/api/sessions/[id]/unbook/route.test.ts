@@ -3,13 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('next-auth', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/lib/server/auth', () => ({ authOptions: {} }));
 vi.mock('@/lib/server/blob', () => ({ blobUrlOrNull: (p: string | null) => p }));
-vi.mock('@/prisma/models/booking', () => ({ unbookSession: vi.fn() }));
+vi.mock('@/prisma/models/booking', () => ({ unbookSession: vi.fn(), releaseHold: vi.fn(async () => false) }));
 vi.mock('@/prisma/models/session', () => ({ findSession: vi.fn() }));
 vi.mock('@/lib/server/payments/checkout', () => ({ refundBookings: vi.fn() }));
 
 import { POST } from './route';
 import { refundBookings } from '@/lib/server/payments/checkout';
-import { unbookSession } from '@/prisma/models/booking';
+import { releaseHold, unbookSession } from '@/prisma/models/booking';
 import { findSession } from '@/prisma/models/session';
 import { call, signInAs } from '@/test/api';
 import { sessionRow } from '@/test/sessions';
@@ -47,6 +47,16 @@ describe('POST /api/sessions/[id]/unbook', () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ code: 'session_closed' });
     expect(unbookSession).not.toHaveBeenCalled();
+  });
+
+  it('gives up an unpaid hold at any time, with nothing to refund', async () => {
+    vi.mocked(findSession).mockResolvedValue(sessionRow({ startsAt: new Date(Date.now() + hour) }) as any);
+    vi.mocked(releaseHold).mockResolvedValueOnce(true);
+    const res = await call(POST, { params, body: {} });
+    expect(res.status).toBe(200);
+    expect(releaseHold).toHaveBeenCalledWith('x1', 'u1');
+    expect(unbookSession).not.toHaveBeenCalled();
+    expect(refundBookings).not.toHaveBeenCalled();
   });
 
   it('returns 404 when the member had no booking', async () => {

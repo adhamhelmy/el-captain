@@ -5,12 +5,6 @@
 .hasCover { background: var(--navy); }
 .coverImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.4; display: block; }
 .hero > :not(.coverImage) { position: relative; }
-/* Doubled class: beats the global link colour. */
-.back.back {
-  align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.15); color: var(--on-hero); font-size: 14px; font-weight: 700;
-}
-.back.back:hover { background: rgba(255, 255, 255, 0.25); color: var(--on-hero); }
 .head { display: flex; align-items: center; gap: 20px; }
 /* Rounded square, lime initials on navy, as in the prototype. */
 .face.face { width: clamp(72px, 9vw, 104px); height: clamp(72px, 9vw, 104px); border-radius: 26px; color: var(--accent); font-family: var(--font-display); font-size: clamp(26px, 3vw, 36px); font-weight: 800; border: 2px solid rgba(255, 255, 255, 0.25); }

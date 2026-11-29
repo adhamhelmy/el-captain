@@ -34,7 +34,7 @@ export default function ClientPage() {
 
   return (
     <div className={`page stack ${styles.page}`}>
-      <Back href='/coach/users/me'>{t('back')}</Back>
+      <Back href='/coach/users/me' label={t('back')} />
       <div className={styles.profile}>
         <Avatar initials={initialsOf(c.member.name)} size={72} />
         <div>

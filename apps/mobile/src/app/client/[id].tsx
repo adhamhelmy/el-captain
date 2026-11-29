@@ -12,7 +12,6 @@ import { useSessionLabels } from '@/sessions/labels';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
-import { BackLink } from '@/ui/BackLink';
 import { Screen } from '@/ui/Screen';
 import { DetailSkeleton } from '@/ui/Skeleton';
 import { Stats } from '@/ui/Stats';
@@ -42,23 +41,21 @@ export default function ClientPage() {
 
   if (c === null) {
     return (
-      <Screen>
-        <BackLink label={t('back')} />
+      <Screen back>
         <Text variant="display">{te('generic')}</Text>
       </Screen>
     );
   }
   if (!c)
     return (
-      <Screen>
+      <Screen back>
         <DetailSkeleton />
       </Screen>
     );
   const sum = clientSummary(c.sessions);
 
   return (
-    <Screen fade>
-      <BackLink label={t('back')} />
+    <Screen back fade>
       <View style={styles.profile}>
         <Avatar name={c.member.name} size={72} />
         <View style={styles.grow}>

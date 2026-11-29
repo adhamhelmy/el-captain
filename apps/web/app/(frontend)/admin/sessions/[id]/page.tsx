@@ -30,7 +30,7 @@ export default function AdminSessionPage() {
     getSession(id)
       .then((r) => setS(r.ok ? r.data : null))
       .catch(() => setS(null));
-    listAttendees(id).then((r) => r.ok && setRoster(r.data));
+    void listAttendees(id).then((r) => r.ok && setRoster(r.data));
   }, [id]);
 
   if (s === null) notFound();
@@ -48,7 +48,7 @@ export default function AdminSessionPage() {
 
   return (
     <div className={`page detail stack ${detail.page} ${styles.page}`}>
-      <Back href='/admin/sessions'>{t('backSessions')}</Back>
+      <Back href='/admin/sessions' label={t('backSessions')} />
       <div className={`hero between ${detail.hero}`}>
         <div>
           <div className={detail.tags}>

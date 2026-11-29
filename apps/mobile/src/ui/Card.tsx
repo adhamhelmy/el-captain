@@ -4,7 +4,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadow } from '@/theme/tokens';
 
 /** Surface panel like the web's `.card`. */
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Card({ children, style }: Readonly<{ children: ReactNode; style?: StyleProp<ViewStyle> }>) {
   const { colors } = useTheme();
   return <View style={[styles.card, shadow, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>{children}</View>;
 }

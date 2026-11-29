@@ -39,11 +39,11 @@ export default function MySessions() {
       let stale = false;
       if (tab === 'coaches') return;
       if (tab === 'requests') {
-        load<PrivateRequest[]>(PATHS.myRequests)
+        void load<PrivateRequest[]>(PATHS.myRequests)
           .catch(() => [])
           .then((r) => !stale && setRequests(r));
       } else {
-        load<Session[]>(pathOf(tab))
+        void load<Session[]>(pathOf(tab))
           .catch(() => [])
           .then((r) => !stale && setList(r));
       }
@@ -64,6 +64,7 @@ export default function MySessions() {
     if (linked) switchTab(sessionsTabOf(linked));
   }
 
+  const onList = tab === 'upcoming' || tab === 'past';
   const skeleton = (
     <Loading style={styles.list}>
       <RowSkeleton lines={3} />
@@ -86,19 +87,17 @@ export default function MySessions() {
           { value: 'coaches' as const, label: t('coaches') },
         ]}
       />
-      {tab === 'coaches' ? (
-        <MyCoachesList />
-      ) : tab === 'requests' ? (
-        requests ? (
+      {tab === 'coaches' && <MyCoachesList />}
+      {tab === 'requests' &&
+        (requests ? (
           <FadeIn>
             <RequestList role="member" requests={requests} onChange={(r) => setRequests(requests.map((x) => (x.id === r.id ? r : x)))} />
           </FadeIn>
         ) : (
           skeleton
-        )
-      ) : list === null ? (
-        skeleton
-      ) : (
+        ))}
+      {onList && list === null && skeleton}
+      {onList && list !== null && (
         <FadeIn key={tab} style={styles.list}>
           {list.map((s) => (
             <Pressable
