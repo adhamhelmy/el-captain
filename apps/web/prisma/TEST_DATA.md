@@ -44,3 +44,7 @@ Cleanup: delete the `@test.elcaptain.com` users, then the sessions titled "Test:
 ## Deleted account (added 2026-11-29, by hand)
 
 `deleted-cmx23uokp0000qtttqe2h6d9x@deleted.invalid` ("Deleted user"): made as delete-me@test.elcaptain.com with two bookings on "Test: Book me" sessions, then deleted through the account deletion code to check it. Its two bookings are cancelled. Cleanup: delete that user.
+
+## App review accounts (added 2026-11-29, `seed-review.ts`)
+
+`appreview.member@el-captain.app` and `appreview.coach@el-captain.app` ("Captain Demo", approved, venue "Demo Studio", 16 sessions titled "Morning Yoga" and "Evening Circuit"). They're for the store reviewers, so keep them until the apps are live. The password is not in the repo.

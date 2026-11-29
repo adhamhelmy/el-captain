@@ -86,10 +86,12 @@ Not collected: location, contacts, health data, browsing history, card numbers (
 
 ## Review notes (both stores)
 
-Reviewers need an account on el-captain.app to get past sign-in. Before submitting, create a member account and a coach account for them on production, with a few upcoming sessions, and paste them here:
+Reviewers need an account on el-captain.app to get past sign-in. `apps/web/prisma/seed-review.ts` makes both, with 16 open sessions (free yoga and paid circuit) by the demo coach "Captain Demo":
 
-- Member: _to create_
-- Coach: _to create_
+- Member: `appreview.member@el-captain.app`
+- Coach: `appreview.coach@el-captain.app`
+
+The password isn't in this repo (it's public); it's in the owner's password manager. Before each submission, top the sessions up: `REVIEW_PASSWORD=... npx tsx prisma/seed-review.ts` from `apps/web`.
 
 Note for Apple: "Sessions are in-person sports classes run by independent coaches in Egypt. Payment is for these real-world services, by card through Paymob or in cash at the session, so In-App Purchase does not apply (guideline 3.1.3(e)). Account deletion: Profile → Settings → Delete account."
 
