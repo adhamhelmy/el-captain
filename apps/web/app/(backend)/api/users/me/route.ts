@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { assertFound, assertValid, protect, type AuthContext } from '@/lib/server/api';
+import { assertFound, assertNoConflict, assertValid, protect, type AuthContext } from '@/lib/server/api';
+import { deleteAccount } from '@/lib/server/account-deletion';
 import { toMemberDTO } from '@/lib/server/dto';
 import { readPersonal } from '@/lib/server/profile-input';
 import { NAME_MAX } from '@/lib/shared/coach-rules';
 import { ERROR_CODES } from '@/lib/shared/error-codes';
 import { cleanPhone, MAX_FAVOURITE_SPORTS } from '@/lib/shared/member-rules';
+import { hasSessionSoon } from '@/prisma/models/account';
 import { findMember, updateMember, type MemberUpdate } from '@/prisma/models/member';
 import { countSports } from '@/prisma/models/sport';
 
@@ -55,5 +57,16 @@ async function update({ req, user }: AuthContext) {
   return NextResponse.json(toMemberDTO(updated));
 }
 
+/**
+ * Deletes the signed-in account, for members, coaches and studios alike. Refused while a confirmed session starts
+ * within 2 hours; otherwise upcoming bookings and sessions are cancelled and refunded, and personal details wiped.
+ */
+async function remove({ user }: AuthContext) {
+  assertNoConflict(!(await hasSessionSoon(user.id)), 'Session too soon', ERROR_CODES.SESSION_SOON);
+  await deleteAccount(user.id);
+  return new NextResponse(null, { status: 204 });
+}
+
 export const GET = protect(get, ['USER']);
 export const PATCH = protect(update, ['USER']);
+export const DELETE = protect(remove, ['USER', 'COACH', 'STUDIO']);

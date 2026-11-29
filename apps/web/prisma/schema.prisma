@@ -20,6 +20,8 @@ model User {
   role              Role             @default(USER)
   /// Set by an admin. A suspended user can't sign in, and open sessions stop working at the next status check.
   suspendedAt       DateTime?
+  /// Set when the user deletes their account. Their personal details are wiped; bookings and payments stay for the records.
+  deletedAt         DateTime?
   /// Set on every password change or reset. Sessions signed in before it stop working at the next status check.
   passwordChangedAt DateTime?
   /// Optional. A coach's public profile shows the age worked out from it, never the date.

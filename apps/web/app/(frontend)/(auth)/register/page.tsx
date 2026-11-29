@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { actionLink, loginLink, strong } from '@/components/rich';
+import { actionLink, loginLink, privacyLink, strong, termsLink } from '@/components/rich';
 import { Field } from '@/components/ui';
 import type { Messages } from '@/i18n/messages';
 import { register } from '@/lib/client/auth-api';
@@ -110,6 +110,7 @@ export default function RegisterPage() {
       </div>
       {role === 'coach' && <div className={styles.notice}>{t('coachNotice')}</div>}
       {error && <div className={styles.error}>{te(error)}</div>}
+      <div className={`muted ${styles.agree}`}>{t.rich('agree', { terms: termsLink, privacy: privacyLink })}</div>
       <button type='submit' className='btn block'>
         {role === 'coach' ? t('submitCoach') : t('submit')}
       </button>

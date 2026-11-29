@@ -51,6 +51,8 @@ export const ERROR_CODES = {
   INVALID_VENUE: 'invalid_venue',
   /** Archiving would leave the coach with no venue to run sessions at. */
   LAST_VENUE: 'last_venue',
+  /** Deleting the account now would cancel a session starting within 2 hours. */
+  SESSION_SOON: 'session_soon',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -64,6 +66,7 @@ export const REGISTER_ERRORS = [
   ERROR_CODES.WEAK_PASSWORD,
 ] as const;
 export const RESET_PASSWORD_ERRORS = [ERROR_CODES.INVALID_TOKEN, ERROR_CODES.WEAK_PASSWORD] as const;
+export const DELETE_ACCOUNT_ERRORS = [ERROR_CODES.SESSION_SOON] as const;
 export const CHANGE_PASSWORD_ERRORS = [ERROR_CODES.WRONG_PASSWORD, ERROR_CODES.WEAK_PASSWORD, ERROR_CODES.MISSING_FIELDS] as const;
 
 /** The login form's message keys: next-auth hands back the error code as a string. */

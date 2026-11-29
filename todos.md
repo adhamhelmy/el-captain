@@ -17,11 +17,13 @@ Apple takes ~1 week, Google ~3–4 weeks. Start Google first.
 
 **Code changes first:**
 
-- [ ] **Account deletion works.** The button exists, but the server can't delete yet (see Platform). Coaches too, not just members.
-- [ ] **Privacy policy page** on the website
-- [ ] **App IDs in app.json**, e.g. `com.elcaptain.app`. Can never change after launch.
-- [ ] **Photo permission text** for iOS (why the app needs photos)
-- [ ] **eas.json + live server address.** Builds must point at the real https server with live Paymob keys, not the laptop.
+- [x] **Account deletion works.** Members, coaches and studios, in the app and on the web profile. Upcoming bookings and sessions are cancelled and refunded; personal details and files wiped.
+- [x] **Privacy policy page** on the website, plus Terms and Refunds (`/privacy`, `/terms`, `/refunds`; `?lang=ar` for the app). Linked from the footer, sign-up and app Settings.
+- [x] **App IDs in app.json**: `com.elcaptain.app` on both. Can never change after launch.
+- [x] **Photo permission text** for iOS (why the app needs photos). Camera and microphone are switched off.
+- [x] **eas.json + live server address.** `preview` and `production` builds point at https://el-captain.app; store builds get their own runtime version (`app.config.ts`), Expo Go updates for partners keep working.
+- [ ] **Live Paymob keys** on Vercel once Paymob activates the account.
+- [ ] **Store listing**: text, privacy answers and review notes are in `docs/store-listing.md`. Still to do: reviewer accounts on production, screenshots.
 - [ ] **Check Arabic** in a real build (it crashes in Expo Go, see Mobile)
 
 ## Security
@@ -57,7 +59,6 @@ Apple takes ~1 week, Google ~3–4 weeks. Start Google first.
 - **Notifications**
 - **Map view**
 - **Social logins:** Apple, Google, Instagram, TikTok
-- **Account deletion (backend).** Apple requires in-app account deletion before the app can ship to the App Store. The mobile app has the button; the API has no delete yet. Decide what happens to a coach's upcoming sessions and their bookings, and to a member's bookings (e.g. cancel and email those affected, then remove personal details).
 
 ## Mobile
 

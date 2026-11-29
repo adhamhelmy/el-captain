@@ -23,6 +23,15 @@ export default function PublicLayout({ children }: Readonly<{ children: React.Re
             <Link href='/contact' className='muted'>
               {t('contact')}
             </Link>
+            <Link href='/privacy' className='muted'>
+              {t('privacy')}
+            </Link>
+            <Link href='/terms' className='muted'>
+              {t('terms')}
+            </Link>
+            <Link href='/refunds' className='muted'>
+              {t('refunds')}
+            </Link>
             <LocaleToggle />
           </div>
         </div>

@@ -4,8 +4,12 @@ vi.mock('next-auth', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/lib/server/auth', () => ({ authOptions: {} }));
 vi.mock('@/prisma/models/member', () => ({ findMember: vi.fn(), updateMember: vi.fn() }));
 vi.mock('@/prisma/models/sport', () => ({ countSports: vi.fn() }));
+vi.mock('@/prisma/models/account', () => ({ hasSessionSoon: vi.fn(async () => false) }));
+vi.mock('@/lib/server/account-deletion', () => ({ deleteAccount: vi.fn() }));
 
-import { GET, PATCH } from './route';
+import { DELETE, GET, PATCH } from './route';
+import { deleteAccount } from '@/lib/server/account-deletion';
+import { hasSessionSoon } from '@/prisma/models/account';
 import { findMember, updateMember } from '@/prisma/models/member';
 import { countSports } from '@/prisma/models/sport';
 import { call, signInAs } from '@/test/api';
@@ -72,5 +76,32 @@ describe('PATCH /api/users/me', () => {
   it('rejects unknown sports', async () => {
     vi.mocked(countSports).mockResolvedValue(0);
     expect((await call(PATCH, { body: { sportIds: ['nope'] } })).status).toBe(400);
+  });
+});
+
+describe('DELETE /api/users/me', () => {
+  it('deletes the signed-in account', async () => {
+    const res = await call(DELETE);
+    expect(res.status).toBe(204);
+    expect(deleteAccount).toHaveBeenCalledWith('u1');
+  });
+
+  it('works for coaches too', async () => {
+    signInAs('k1', 'COACH');
+    expect((await call(DELETE)).status).toBe(204);
+    expect(deleteAccount).toHaveBeenCalledWith('k1');
+  });
+
+  it('waits while a session starts within 2 hours', async () => {
+    vi.mocked(hasSessionSoon).mockResolvedValueOnce(true);
+    const res = await call(DELETE);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'session_soon' });
+    expect(deleteAccount).not.toHaveBeenCalled();
+  });
+
+  it('is not for admins', async () => {
+    signInAs('a1', 'ADMIN');
+    expect((await call(DELETE)).status).toBe(403);
   });
 });

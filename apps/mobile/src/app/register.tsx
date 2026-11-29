@@ -1,12 +1,14 @@
 import { normalizeEmail } from '@el-captain/rules/auth-rules';
 import { pickError, REGISTER_ERRORS } from '@el-captain/rules/error-codes';
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { confirmProblem, registerProblems } from '@/account/rules';
 import { api, ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
+import { useLocale } from '@/i18n/IntlProvider';
+import { openLegal, type LegalDoc } from '@/nav/legal';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from '@/ui/Button';
 import { LinkText } from '@/ui/LinkText';
@@ -58,12 +60,23 @@ function CheckEmail({ email, role, onAgain }: Readonly<{ email: string; role: Ro
 }
 
 /** Mirrors the web's /register: pick a role, then name, email and password; the account waits for the emailed link. */
+/** A policy link inside the "you agree to…" sentence. */
+const legalLink = (doc: LegalDoc, locale: string, color: string) =>
+  function LegalLink(chunks: ReactNode) {
+    return (
+      <Text variant="label" style={{ color }} onPress={() => openLegal(doc, locale)} accessibilityRole="link">
+        {chunks}
+      </Text>
+    );
+  };
+
 export default function Register() {
   const t = useTranslations('register');
   const tc = useTranslations('common');
   const te = useTranslations('errors');
   const tp = useTranslations('profile');
   const { colors } = useTheme();
+  const { locale } = useLocale();
   const { user } = useAuth();
 
   const [role, setRole] = useState<Role>('user');
@@ -168,6 +181,9 @@ export default function Register() {
           {te(error)}
         </Text>
       )}
+      <Text variant="label" style={styles.agree}>
+        {t.rich('agree', { terms: legalLink('terms', locale, colors.accentText), privacy: legalLink('privacy', locale, colors.accentText) })}
+      </Text>
       <Button label={role === 'coach' ? t('submitCoach') : t('submit')} onPress={submit} busy={busy} />
     </Screen>
   );
@@ -179,5 +195,6 @@ const styles = StyleSheet.create({
   role: { flex: 1, borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
   roleTitle: { fontSize: 15 },
   notice: { borderWidth: 1, borderRadius: 14, padding: 12 },
+  agree: { textAlign: 'center' },
   ltr: { writingDirection: 'ltr', textAlign: 'left' },
 });

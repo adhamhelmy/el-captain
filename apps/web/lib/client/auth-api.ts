@@ -2,10 +2,10 @@
 
 export type ApiResult = { ok: true } | { ok: false; code?: string };
 
-async function post(path: string, body: unknown): Promise<ApiResult> {
+async function post(path: string, body: unknown, method = 'POST'): Promise<ApiResult> {
   try {
     const res = await fetch(path, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
@@ -28,3 +28,6 @@ export const forgotPassword = (email: string) => post('/api/auth/forgot-password
 export const resetPassword = (token: string, password: string) => post('/api/auth/reset-password', { token, password });
 
 export const changePassword = (currentPassword: string, newPassword: string) => post('/api/auth/change-password', { currentPassword, newPassword });
+
+/** Deletes the signed-in account. Fails with session_soon while a session starts within 2 hours. */
+export const deleteAccount = () => post('/api/users/me', {}, 'DELETE');

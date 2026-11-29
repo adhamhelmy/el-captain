@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  icon: { width: 56, height: 36, borderRadius: 100, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 56, height: 36, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 });

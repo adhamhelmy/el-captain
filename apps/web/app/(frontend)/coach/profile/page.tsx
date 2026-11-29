@@ -8,6 +8,7 @@ import { CoverUpload } from '@/components/CoverUpload';
 import { LinksEditor, toLinks, type LinkDraft } from '@/components/LinksEditor';
 import { LocaleChoiceControl } from '@/components/LocaleToggle';
 import { MediaList } from '@/components/MediaList';
+import { DeleteAccountSetting } from '@/components/DeleteAccountSetting';
 import { PasswordSetting } from '@/components/PasswordSetting';
 import { birthDateInvalid, LanguagePicker, PersonalFields } from '@/components/PersonalFields';
 import { PhotoUpload } from '@/components/PhotoUpload';
@@ -289,6 +290,7 @@ export default function CoachProfilePage() {
               <span className={styles.settingLabel}>{t('language')}</span>
               <LocaleChoiceControl />
             </div>
+            <DeleteAccountSetting />
           </Section>
         </div>
       </div>

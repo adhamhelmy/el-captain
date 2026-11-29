@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { signOut } from 'next-auth/react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { LocaleSetting } from '@/components/LocaleToggle';
+import { DeleteAccountSetting } from '@/components/DeleteAccountSetting';
 import { PasswordSetting } from '@/components/PasswordSetting';
 import { birthDateInvalid, PersonalFields } from '@/components/PersonalFields';
 import { Avatar, Field, initialsOf } from '@/components/ui';
@@ -151,6 +152,7 @@ export default function UserProfilePage() {
         <div className='h3'>{t('settings')}</div>
         <LocaleSetting />
         <PasswordSetting />
+        <DeleteAccountSetting />
       </div>
       {/* Phones: Log out, which the sidebar has on wider screens. */}
       <nav className={`card ${styles.links}`} aria-label={tn('profile')}>
