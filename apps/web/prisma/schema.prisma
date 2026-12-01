@@ -181,6 +181,7 @@ model Sport {
   nameAr          String?
   key             String           @unique
   status          SportStatus      @default(APPROVED)
+  imagePath       String?
   createdById     String?
   coaches         CoachSport[]
   favouredBy      FavouriteSport[]

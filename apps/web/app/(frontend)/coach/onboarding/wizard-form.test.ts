@@ -11,7 +11,7 @@ const form: Form = {
   instagram: 'mona',
   tiktok: '',
   links: [],
-  sports: [{ id: 's1', nameEn: 'Boxing', nameAr: null, status: 'APPROVED' }],
+  sports: [{ id: 's1', nameEn: 'Boxing', nameAr: null, status: 'APPROVED', imageUrl: null }],
   certifications: [],
   private: { on: false, price: '', duration: '' },
 };

@@ -1,7 +1,50 @@
-.add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
-.row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) auto auto auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 16px; }
-.error { color: var(--warn); font-size: 14px; }
-.list { gap: 10px; }
-@media (max-width: 760px) {
-  .add, .row { grid-template-columns: minmax(0, 1fr); }
+/* Full width of the admin area: a card grid uses the room instead of sitting in the 1120px column other pages use. */
+.page.page { gap: 28px; max-width: none; margin: 0; }
+.sub { font-size: 14px; margin-top: 6px; max-width: 560px; }
+.section { display: flex; flex-direction: column; gap: 14px; }
+.count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; margin-inline-start: 6px;
+  border-radius: 100px; background: var(--accent); color: var(--on-accent); font-size: 13px; vertical-align: middle;
 }
+.error { color: var(--warn); font-size: 14px; }
+.hint { font-size: 12px; color: var(--text-3); }
+.ruleBad { font-size: 12px; color: var(--warn); }
+
+.empty { padding: 56px 24px; text-align: center; border: 1.5px dashed var(--border); border-radius: 20px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.emptyTitle { font-weight: 700; font-size: 16px; }
+
+/* A card is the open button (banner and body) plus, for pending sports, an Approve bar under it. */
+.card { display: flex; flex-direction: column; }
+.open { display: flex; flex-direction: column; flex: 1; padding: 0; border: none; background: none; text-align: start; color: inherit; font: inherit; cursor: pointer; border-radius: inherit; }
+.open:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 3px; }
+.open > :global(.scard-head) { border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0; overflow: hidden; }
+.cardBody { gap: 4px; padding-block: 14px 16px; }
+.cardOther { align-self: flex-start; max-width: 100%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.missing { font-size: 13px; font-weight: 600; color: var(--warn); }
+.cardFoot { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
+.editHint { font-weight: 700; color: var(--text); opacity: 0; transition: opacity 0.15s; }
+.open:hover .editHint, .open:focus-visible .editHint { opacity: 1; }
+@media (hover: none) { .editHint { opacity: 1; } }
+.cardActions { padding: 0 20px 16px; display: flex; }
+.cardActions > button { flex: 1; }
+
+/* Drawer: the image is a full-size card banner that is also its upload button. */
+.imageField { display: flex; flex-direction: column; gap: 8px; }
+/* Doubled class: beats both the global .scard-head padding and the shared upload target's padding: 0. */
+.banner.banner { padding: 16px 18px; }
+.banner { width: 100%; border: none; border-radius: 18px; overflow: hidden; justify-content: flex-end; text-align: start; }
+/* Out of the flow even under the global has-cover rule that makes banner children position: relative. */
+.banner.banner > .bannerOverlay { position: absolute; z-index: 3; font-size: 13px; }
+.banner.banner > .bannerBadge { position: absolute; z-index: 3; inset-inline-end: 10px; top: 10px; bottom: auto; }
+.imageFoot { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.textBtn { background: none; border: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; text-decoration: underline; white-space: nowrap; }
+.textBtn:hover { color: var(--text); }
+
+.merge { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 8px; }
+.mergeTitle { font-weight: 700; font-size: 14px; }
+.mergeRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+/* Greyed until a sport is picked, so it never looks pressable while it does nothing. */
+.mergeRow > button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.drawerActions { display: flex; gap: 10px; flex-wrap: wrap; }
+.grow { flex: 1; }

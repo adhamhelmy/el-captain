@@ -24,15 +24,19 @@ export function SessionCover({ url }: Readonly<{ url: string | null }>) {
   return url ? <img src={url} alt='' className='session-cover' /> : null;
 }
 
-/** A session in a grid: cover or stripes, sport, type (or `badge`), title, coach, location, start and price. */
+/** The picture behind a session's banner: its own cover, else its sport's image, else none (the plain banner). */
+export const bannerImage = (s: Pick<SessionDTO, 'coverUrl' | 'sport'>) => s.coverUrl ?? s.sport.imageUrl;
+
+/** A session in a grid: cover (or the sport's image) or stripes, sport, type (or `badge`), title, coach, location, start and price. */
 export function SessionCard({ s, href, badge }: Readonly<{ s: SessionDTO; href: string; badge?: React.ReactNode }>) {
   const l = useSessionLabels();
+  const image = bannerImage(s);
   return (
     <Link href={href} className='scard'>
-      <div className={s.coverUrl ? 'scard-head has-cover' : 'scard-head'}>
-        {s.coverUrl && (
+      <div className={image ? 'scard-head has-cover' : 'scard-head'}>
+        {image && (
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
-          <img src={s.coverUrl} alt='' loading='lazy' className='scard-cover' />
+          <img src={image} alt='' loading='lazy' className='scard-cover' />
         )}
         <span className='scard-tag'>{badge ?? <TypeTag type={s.type} />}</span>
         <span className='scard-cat'>{l.sport(s.sport)}</span>

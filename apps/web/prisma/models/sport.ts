@@ -22,7 +22,13 @@ export function findSportByKey(key: string) {
   return prisma.sport.findUnique({ where: { key } });
 }
 
-export function createSport(data: { nameEn: string; nameAr?: string | null; status: SportStatus; createdById?: string | null }) {
+export function createSport(data: {
+  nameEn: string;
+  nameAr?: string | null;
+  imagePath?: string | null;
+  status: SportStatus;
+  createdById?: string | null;
+}) {
   return prisma.sport.create({ data: { ...data, key: sportKey(data.nameEn) } });
 }
 
@@ -39,17 +45,23 @@ export function findSport(id: string) {
   return prisma.sport.findUnique({ where: { id } });
 }
 
-/** Renames and/or approves; the duplicate key follows the English name. */
-export function updateSport(id: string, { nameEn, ...data }: { nameEn?: string; nameAr?: string | null; status?: 'APPROVED' }) {
+/** Renames, approves and/or changes the image; the duplicate key follows the English name. */
+export function updateSport(
+  id: string,
+  { nameEn, ...data }: { nameEn?: string; nameAr?: string | null; status?: 'APPROVED'; imagePath?: string | null },
+) {
   return prisma.sport.update({ where: { id }, data: { ...data, ...(nameEn && { nameEn, key: sportKey(nameEn) }) } });
 }
 
 /**
  * Moves every coach, fan, session and private request from one sport to another
  * (skipping coaches and fans who already have both), then deletes the first.
+ * The kept sport takes the first one's image when it has none of its own.
  */
 export function mergeSport(fromId: string, intoId: string) {
   return prisma.$transaction(async (tx) => {
+    const [from, into] = await Promise.all([tx.sport.findUnique({ where: { id: fromId } }), tx.sport.findUnique({ where: { id: intoId } })]);
+    if (from?.imagePath && !into?.imagePath) await tx.sport.update({ where: { id: intoId }, data: { imagePath: from.imagePath } });
     const moving = await tx.coachSport.findMany({ where: { sportId: fromId }, select: { coachProfileId: true } });
     await tx.coachSport.createMany({
       data: moving.map(({ coachProfileId }) => ({ coachProfileId, sportId: intoId })),

@@ -94,7 +94,7 @@ export const isValidSportName = (n: string) => n.length >= SPORT_NAME_MIN && n.l
 /** The sport's name in the reader's language (an Intl locale such as "ar-EG-u-nu-latn"), English when there's no Arabic yet. */
 export const sportName = (s: { nameEn: string; nameAr: string | null }, locale: string) => (locale.startsWith('ar') && s.nameAr) || s.nameEn;
 
-export type UploadKind = 'photo' | 'cover' | 'sessionCover' | 'certificate' | 'mediaPhoto' | 'mediaVideo';
+export type UploadKind = 'photo' | 'cover' | 'sessionCover' | 'certificate' | 'mediaPhoto' | 'mediaVideo' | 'sportImage';
 
 const IMAGES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const VIDEOS = ['video/mp4', 'video/webm', 'video/quicktime'] as const;
@@ -106,7 +106,12 @@ export const UPLOAD_RULES: Record<UploadKind, { types: readonly string[]; maxByt
   // Profile photos and videos share one folder; the type picks the kind and its size limit.
   mediaPhoto: { types: IMAGES, maxBytes: 10 * 1024 * 1024, folder: 'media' },
   mediaVideo: { types: VIDEOS, maxBytes: 100 * 1024 * 1024, folder: 'media' },
+  // Admins only; one shared folder rather than one per person, since a sport belongs to no one.
+  sportImage: { types: IMAGES, maxBytes: 5 * 1024 * 1024, folder: 'sports' },
 };
+
+/** The upload kinds an admin may use; every other kind is for coaches. */
+export const ADMIN_UPLOADS: readonly UploadKind[] = ['sportImage'];
 
 /** Which media upload a file is, from its type; null when it is neither an allowed image nor video. */
 export function mediaKindOf(contentType: string): 'mediaPhoto' | 'mediaVideo' | null {
@@ -115,9 +120,10 @@ export function mediaKindOf(contentType: string): 'mediaPhoto' | 'mediaVideo' | 
   return null;
 }
 
-export const uploadPrefix = (userId: string, kind: UploadKind) => `coaches/${userId}/${UPLOAD_RULES[kind].folder}/`;
+export const uploadPrefix = (userId: string, kind: UploadKind) =>
+  ADMIN_UPLOADS.includes(kind) ? `${UPLOAD_RULES[kind].folder}/` : `coaches/${userId}/${UPLOAD_RULES[kind].folder}/`;
 
-/** Whether `path` is a file name directly inside this coach's folder for this kind of upload. */
+/** Whether `path` is a file name directly inside this person's folder for this kind of upload (the shared folder for admin kinds). */
 export function ownsUpload(userId: string, kind: UploadKind, path: unknown): path is string {
   if (typeof path !== 'string') return false;
   const prefix = uploadPrefix(userId, kind);

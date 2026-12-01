@@ -61,4 +61,18 @@ describe('POST /api/uploads', () => {
     expect(res.status).toBe(400);
     expect((await res.json()).code).toBe('invalid_upload');
   });
+
+  it('lets an admin upload a sport image to the shared sports folder, and nothing else', async () => {
+    signInAs('a1', 'ADMIN');
+    const { res, options } = await tokenFor('sports/tennis.jpg', 'sportImage');
+    expect(res.status).toBe(200);
+    expect(options).toMatchObject({ allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp'], maximumSizeInBytes: 5 * 1024 * 1024 });
+    expect((await tokenFor('coaches/a1/photo/me.jpg', 'photo')).res.status).toBe(400);
+    expect((await tokenFor('sports/x/tennis.jpg', 'sportImage')).res.status).toBe(400);
+  });
+
+  it('refuses a sport image from a coach', async () => {
+    signInAs('k1', 'COACH');
+    expect((await tokenFor('sports/tennis.jpg', 'sportImage')).res.status).toBe(400);
+  });
 });
