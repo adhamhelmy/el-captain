@@ -5,7 +5,13 @@
 import type { PaymentMethod } from '@el-captain/rules/payment-rules';
 import type { Gender } from '@el-captain/rules/profile-rules';
 
-export type Sport = { id: string; nameEn: string; nameAr: string | null; status: string };
+export type Sport = {
+  id: string;
+  nameEn: string;
+  nameAr: string | null;
+  status: string;
+  imageUrl?: string | null;
+};
 
 export type Member = {
   id: string;

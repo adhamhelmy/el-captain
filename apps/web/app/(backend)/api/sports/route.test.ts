@@ -17,7 +17,7 @@ describe('GET /api/sports', () => {
     signInAs(null);
     vi.mocked(listVisibleSports).mockResolvedValue([yoga] as any);
     const res = await call(GET, { url: 'http://localhost/api/sports?q=yo' });
-    expect(await res.json()).toEqual([{ id: 's1', nameEn: 'Yoga', nameAr: 'يوجا', status: 'APPROVED' }]);
+    expect(await res.json()).toEqual([{ id: 's1', nameEn: 'Yoga', nameAr: 'يوجا', status: 'APPROVED', imageUrl: null }]);
     expect(listVisibleSports).toHaveBeenCalledWith(null, 'yo');
 
     signInAs('k1', 'COACH');

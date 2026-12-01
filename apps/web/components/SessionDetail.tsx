@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { Clock, Gauge, MapPin } from 'lucide-react';
 import { PaySheet } from '@/components/PaymentPanels';
-import { PhaseTag } from '@/components/sessions';
+import { bannerImage, PhaseTag } from '@/components/sessions';
 import { Avatar, Back, initialsOf } from '@/components/ui';
 import { isolate } from '@/i18n/locale';
 import type { Result } from '@/lib/client/coach-api';
@@ -110,14 +110,15 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
     </div>
   );
   const open = phase === 'upcoming' && !s.bookedByMe;
+  const image = bannerImage(s);
 
   return (
     <div className={`page detail ${styles.page} ${phase === 'upcoming' && !s.bookedByMe ? styles.withBar : ''}`}>
       <Back href={guest ? '/explore' : '/user/explore'} label={t('backToExplore')} />
-      <div className={`hero-panel ${styles.hero} ${s.coverUrl ? styles.hasCover : ''}`}>
-        {s.coverUrl && (
+      <div className={`hero-panel ${styles.hero} ${image ? styles.hasCover : ''}`}>
+        {image && (
           // eslint-disable-next-line @next/next/no-img-element -- a Blob image
-          <img src={s.coverUrl} alt='' className={styles.cover} />
+          <img src={image} alt='' className={styles.cover} />
         )}
         <div className={`eyebrow ${styles.eyebrow}`}>
           <bdi>{l.sport(s.sport)}</bdi> · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
@@ -182,9 +183,7 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
         </div>
         <div className={`${styles.box} ${styles.panel}`}>
           {paymentNotice && (
-            <output className={`${styles.notice} ${paymentNotice === 'paymentFailed' ? styles.noticeWarn : ''}`}>
-              {t(paymentNotice)}
-            </output>
+            <output className={`${styles.notice} ${paymentNotice === 'paymentFailed' ? styles.noticeWarn : ''}`}>{t(paymentNotice)}</output>
           )}
           {phase === 'cancelled' && (
             <>
@@ -243,7 +242,14 @@ export function SessionDetail({ guest }: Readonly<{ guest?: boolean }>) {
           )}
           {error && <div className={onb.error}>{error}</div>}
           {asking && (
-            <PaySheet methods={s.methods} price={l.price(s.price)} hold={asking === 'book'} busy={busy} onClose={() => setAsking(null)} onConfirm={confirm} />
+            <PaySheet
+              methods={s.methods}
+              price={l.price(s.price)}
+              hold={asking === 'book'}
+              busy={busy}
+              onClose={() => setAsking(null)}
+              onConfirm={confirm}
+            />
           )}
         </div>
       </div>

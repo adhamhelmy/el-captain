@@ -3,9 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('next-auth', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/lib/server/auth', () => ({ authOptions: {} }));
 vi.mock('@/prisma/models/sport', () => ({ findSport: vi.fn(), mergeSport: vi.fn() }));
+vi.mock('@/lib/server/blob', () => ({ deleteBlob: vi.fn() }));
 
 import { POST } from './route';
 import { findSport, mergeSport } from '@/prisma/models/sport';
+import { deleteBlob } from '@/lib/server/blob';
 import { call, signInAs } from '@/test/api';
 
 beforeEach(() => {
@@ -31,5 +33,16 @@ describe('POST /api/admin/sports/[id]/merge', () => {
     vi.mocked(findSport).mockImplementation(((id: string) => Promise.resolve(id === 's1' ? null : { id })) as any);
     expect((await call(POST, { params: { id: 's9' }, body: { intoId: 's1' } })).status).toBe(404);
     expect(mergeSport).not.toHaveBeenCalled();
+  });
+
+  it('deletes the merged sport’s image only when the kept sport already has its own', async () => {
+    const images: Record<string, string | null> = { s9: 'sports/a.jpg', s1: null };
+    vi.mocked(findSport).mockImplementation(((id: string) => Promise.resolve({ id, status: 'APPROVED', imagePath: images[id] })) as any);
+    await call(POST, { params: { id: 's9' }, body: { intoId: 's1' } });
+    expect(deleteBlob).not.toHaveBeenCalled();
+
+    images.s1 = 'sports/b.jpg';
+    await call(POST, { params: { id: 's9' }, body: { intoId: 's1' } });
+    expect(deleteBlob).toHaveBeenCalledWith('sports/a.jpg');
   });
 });

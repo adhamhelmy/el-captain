@@ -16,6 +16,7 @@ import { bookingState, paymentOutcome, type PaymentOutcome } from '@/sessions/bo
 import { payInBrowser, sessionReturnUrl } from '@/sessions/checkout';
 import { PaySheet } from '@/sessions/PaymentPanels';
 import { useSessionLabels } from '@/sessions/labels';
+import { bannerImage } from '@/sessions/SessionCard';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, shadowHero } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
@@ -90,7 +91,7 @@ export default function SessionPage() {
   if (s === null) {
     return (
       <Screen back>
-        <Text variant="display">{te('generic')}</Text>
+        <Text variant='display'>{te('generic')}</Text>
       </Screen>
     );
   }
@@ -190,8 +191,8 @@ export default function SessionPage() {
   const footer = action && (
     <View style={styles.footer}>
       <View style={styles.grow}>
-        <Text variant="label">{t('priceLabel')}</Text>
-        <Text variant="display" style={styles.price}>
+        <Text variant='label'>{t('priceLabel')}</Text>
+        <Text variant='display' style={styles.price}>
           {l.price(s.price)}
         </Text>
       </View>
@@ -209,10 +210,11 @@ export default function SessionPage() {
         <Card style={styles.box}>
           {outcome && (
             <Text
-              accessibilityRole="alert"
+              accessibilityRole='alert'
               style={{
                 color: outcome === 'failed' ? colors.warn : colors.accentText,
-              }}>
+              }}
+            >
               {t(PAYMENT_NOTICES[outcome])}
             </Text>
           )}
@@ -225,21 +227,21 @@ export default function SessionPage() {
           {state === 'past' && <Text muted>{t('ended')}</Text>}
           {state.startsWith('booked') && (
             <>
-              <Text variant="title" style={{ color: colors.accentText }}>
+              <Text variant='title' style={{ color: colors.accentText }}>
                 {t('booked')}
               </Text>
-              {user && <Text variant="label">{t('confirmation', { email: isolate(user.email) })}</Text>}
+              {user && <Text variant='label'>{t('confirmation', { email: isolate(user.email) })}</Text>}
               {s.payment?.method === 'cash' && s.payment.status === 'PENDING' && (
                 <Text muted>{t('cashDue', { price: l.price(s.payment.amount) })}</Text>
               )}
-              {state === 'bookedPrivate' && <Text variant="label">{t('privateCancel')}</Text>}
+              {state === 'bookedPrivate' && <Text variant='label'>{t('privateCancel')}</Text>}
               {state === 'bookedCanCancel' && (
                 <>
                   <LinkText label={t('cancel')} onPress={() => !busy && act('unbook')} />
-                  <Text variant="label">{t('cancelUntil', { when: l.when(cancelBy) })}</Text>
+                  <Text variant='label'>{t('cancelUntil', { when: l.when(cancelBy) })}</Text>
                 </>
               )}
-              {state === 'bookedTooLate' && <Text variant="label">{t('cancelClosed')}</Text>}
+              {state === 'bookedTooLate' && <Text variant='label'>{t('cancelClosed')}</Text>}
             </>
           )}
           {state === 'pay' && (
@@ -252,7 +254,7 @@ export default function SessionPage() {
             <>
               <Text muted>{l.spots(s)}</Text>
               {state === 'full' && <Text muted>{t('full')}</Text>}
-              {s.price === 0 && <Text variant="label">{t('freeSession')}</Text>}
+              {s.price === 0 && <Text variant='label'>{t('freeSession')}</Text>}
             </>
           )}
           {error && <Text style={{ color: colors.warn }}>{error}</Text>}
@@ -260,13 +262,13 @@ export default function SessionPage() {
       )}
 
       <Card style={styles.box}>
-        <Text variant="title">{t('details')}</Text>
+        <Text variant='title'>{t('details')}</Text>
         {s.description && <Text muted>{s.description}</Text>}
         <View style={styles.row}>
           {chips.map(([Icon, label]) => (
             <View key={label} style={[styles.chip, { backgroundColor: colors.surface2 }]}>
               <Icon size={14} color={colors.navy} />
-              <Text weight="bold" style={[styles.chipText, { color: colors.navy }]}>
+              <Text weight='bold' style={[styles.chipText, { color: colors.navy }]}>
                 {label}
               </Text>
             </View>
@@ -275,21 +277,21 @@ export default function SessionPage() {
       </Card>
 
       <Card style={styles.box}>
-        <Text variant="title">{t('coach')}</Text>
-        <Pressable accessibilityRole="link" onPress={() => openPage(`/coach-profile/${s.coach.id}`)} style={styles.coach}>
+        <Text variant='title'>{t('coach')}</Text>
+        <Pressable accessibilityRole='link' onPress={() => openPage(`/coach-profile/${s.coach.id}`)} style={styles.coach}>
           {s.coach.photoUrl ? <Image source={{ uri: s.coach.photoUrl }} style={styles.photo} /> : <Avatar name={s.coach.name} size={44} />}
-          <Text weight="bold" style={styles.grow}>
+          <Text weight='bold' style={styles.grow}>
             {s.coach.name}
           </Text>
-          <Text weight="bold" style={{ color: colors.accentText }}>
+          <Text weight='bold' style={{ color: colors.accentText }}>
             {t('profileLink')}
           </Text>
         </Pressable>
       </Card>
 
       <Card style={styles.box}>
-        <Text variant="title">{t('where')}</Text>
-        <Text weight="bold">{s.venue.name}</Text>
+        <Text variant='title'>{t('where')}</Text>
+        <Text weight='bold'>{s.venue.name}</Text>
         <Text muted>
           {s.venue.address} · {s.venue.city}
         </Text>
@@ -317,10 +319,10 @@ function SessionHero({ s, state }: Readonly<{ s: SessionDetail; state: ReturnTyp
   const { colors } = useTheme();
   const hero = (
     <>
-      <Text variant="eyebrow" style={{ color: colors.accent }}>
+      <Text variant='eyebrow' style={{ color: colors.accent }}>
         {l.sport(s.sport)} · {td(s.type === 'PRIVATE' ? 'type.private' : 'type.group')}
       </Text>
-      <Text variant="display" style={[styles.title, { color: colors.onHero }]}>
+      <Text variant='display' style={[styles.title, { color: colors.onHero }]}>
         {l.title(s)}
       </Text>
       <Text style={{ color: colors.onHero2 }}>{l.when(s.startsAt)}</Text>
@@ -331,10 +333,11 @@ function SessionHero({ s, state }: Readonly<{ s: SessionDetail; state: ReturnTyp
       )}
     </>
   );
-  if (s.coverUrl)
+  const image = bannerImage(s);
+  if (image)
     return (
       <View style={[styles.hero, styles.clip, shadowHero, { backgroundColor: colors.navy }]}>
-        <Image source={{ uri: s.coverUrl }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit="cover" />
+        <Image source={{ uri: image }} style={[StyleSheet.absoluteFill, styles.coverImage]} contentFit='cover' />
         {hero}
       </View>
     );

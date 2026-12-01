@@ -57,7 +57,8 @@ export const adminSetStatus = (id: string, to: string, reason?: string) =>
   request<{ status: string }>(`/api/admin/coaches/${id}/status`, 'POST', { to, reason });
 
 export const adminListSports = () => request<AdminSport[]>('/api/admin/sports');
-export const adminAddSport = (nameEn: string, nameAr?: string) => request<SportDTO>('/api/admin/sports', 'POST', { nameEn, nameAr });
-export const adminEditSport = (id: string, body: { nameEn?: string; nameAr?: string; approve?: boolean }) =>
+export const adminAddSport = (body: { nameEn: string; nameAr?: string; imagePath?: string | null }) =>
+  request<SportDTO>('/api/admin/sports', 'POST', body);
+export const adminEditSport = (id: string, body: { nameEn?: string; nameAr?: string; approve?: boolean; imagePath?: string | null }) =>
   request<SportDTO>(`/api/admin/sports/${id}`, 'PATCH', body);
 export const adminMergeSport = (id: string, intoId: string) => request<{ mergedInto: string }>(`/api/admin/sports/${id}/merge`, 'POST', { intoId });

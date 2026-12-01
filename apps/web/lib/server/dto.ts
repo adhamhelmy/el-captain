@@ -21,7 +21,7 @@ import { offeredMethods, type PaymentMethod } from '@/lib/shared/payment-rules';
 // dates need no mapping because NextResponse.json writes them as ISO strings.
 // Relations holding a user record are always destructured out, so their password hash never leaks.
 
-export const toSportDTO = ({ id, nameEn, nameAr, status }: Sport) => ({ id, nameEn, nameAr, status });
+export const toSportDTO = ({ id, nameEn, nameAr, status, imagePath }: Sport) => ({ id, nameEn, nameAr, status, imageUrl: blobUrlOrNull(imagePath) });
 export type SportDTO = ReturnType<typeof toSportDTO>;
 
 export const toVenueDTO = ({ id, name, address, city, mapUrl, archivedAt }: Venue) => ({ id, name, address, city, mapUrl, archived: !!archivedAt });
